@@ -13,7 +13,9 @@ once:
 Each session runs in its own fresh folder under SESSIONS (outside this
 repository). The folder holds CLAUDE.md, which carries the bank's map, and
 .claude/unfold.json, which names the bank for the plugin's hook. The bank is a
-copy of trials/banks/100k at BANK with its search index built there.
+copy at BANK with its search index built there: "run --bank FOLDER" makes that
+copy and builds the index; without --bank, BANK must already hold a copy of
+trials/banks/100k with its index.
 
 Claude Code in print mode skips an @ import of a file outside the working
 folder until a person approves it (a per-folder flag in the user's global
@@ -21,19 +23,27 @@ config, which this test must not touch), so CLAUDE.md carries the map's text
 under its path instead of an @ line. Both setups get the same CLAUDE.md.
 
 Usage:
-    run_agent_test.py run [--setup unfold-on|map-only|all] [--only Q03,...] [--force] [--jobs N]
-    run_agent_test.py measure
+    run_agent_test.py run [--setup unfold-on|map-only|all] [--only Q03,...] [--force] [--jobs N] [PATHS]
+    run_agent_test.py measure [PATHS]
 
-"run" writes trials/agent-runs/<setup>/<task id>.jsonl (stream-json) and skips a
+PATHS, the same for both steps, each defaulting to today's trial:
+    --bank FOLDER     the bank to test; its folder name is named in the results
+                      (default: the copy already at BANK, named "100k")
+    --tasks FILE      the tasks (default: trials/agent-tasks.json)
+    --runs FOLDER     the transcripts (default: trials/agent-runs)
+    --results FOLDER  where agent-results.json and .md go (default: trials)
+
+"run" writes <runs>/<setup>/<task id>.jsonl (stream-json) and skips a
 transcript that already ends in a result, unless --force. "measure" recomputes
-every number from those transcripts and writes trials/agent-results.json and
-trials/agent-results.md.
+every number from those transcripts and writes <results>/agent-results.json and
+<results>/agent-results.md.
 """
 
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import dataclasses
 import json
 import pathlib
 import re
@@ -44,10 +54,13 @@ import sys
 TRIALS = pathlib.Path(__file__).resolve().parent
 ROOT = TRIALS.parent
 PLUGIN = ROOT / "plugin"
+BUILD_SEARCH = PLUGIN / "skills" / "unfold-read" / "scripts" / "build_search.py"
+DEFAULT_BANK = TRIALS / "banks" / "100k"
 TASKS = TRIALS / "agent-tasks.json"
 RUNS = TRIALS / "agent-runs"
-RESULTS_JSON = TRIALS / "agent-results.json"
-RESULTS_MD = TRIALS / "agent-results.md"
+RESULTS = TRIALS
+RESULTS_JSON_NAME = "agent-results.json"
+RESULTS_MD_NAME = "agent-results.md"
 
 WORK = pathlib.Path("/private/tmp/unfold-agent-test")
 BANK = WORK / "bank"
@@ -72,9 +85,41 @@ NOT_COVERED = re.compile(
 CROWD_RE = re.compile(r"crowd/c\d{3}/p\d{6}")
 
 
-def load_tasks() -> list[dict]:
-    """Returns the tasks of trials/agent-tasks.json."""
-    return json.loads(TASKS.read_text(encoding="utf-8"))
+@dataclasses.dataclass(frozen=True)
+class Paths:
+    """Where one run or measure reads and writes; the defaults are today's trial.
+
+    Attributes:
+        bank: The bank to copy to BANK before a run, or None to use the copy already there.
+        tasks: The tasks file.
+        runs: The transcripts folder, <runs>/<setup>/<task id>.jsonl.
+        results: The folder for agent-results.json and agent-results.md.
+    """
+
+    bank: pathlib.Path | None = None
+    tasks: pathlib.Path = TASKS
+    runs: pathlib.Path = RUNS
+    results: pathlib.Path = RESULTS
+
+    @property
+    def bank_name(self) -> str:
+        """The bank's folder name, as the results table names it."""
+        return (self.bank or DEFAULT_BANK).name
+
+    @property
+    def results_json(self) -> pathlib.Path:
+        """The rows and summary file."""
+        return self.results / RESULTS_JSON_NAME
+
+    @property
+    def results_md(self) -> pathlib.Path:
+        """The table for the owner."""
+        return self.results / RESULTS_MD_NAME
+
+
+def load_tasks(paths: Paths) -> list[dict]:
+    """Returns the tasks of the tasks file."""
+    return json.loads(paths.tasks.read_text(encoding="utf-8"))
 
 
 def trial_ideas() -> dict[str, str]:
@@ -88,9 +133,9 @@ def trial_ideas() -> dict[str, str]:
     return ideas
 
 
-def transcript(setup: str, task_id: str) -> pathlib.Path:
+def transcript(paths: Paths, setup: str, task_id: str) -> pathlib.Path:
     """Returns the transcript file of one session."""
-    return RUNS / setup / f"{task_id}.jsonl"
+    return paths.runs / setup / f"{task_id}.jsonl"
 
 
 def events(path: pathlib.Path) -> list[dict]:
@@ -111,6 +156,23 @@ def finished(path: pathlib.Path) -> bool:
     return path.exists() and any(e.get("type") == "result" for e in events(path))
 
 
+def copy_bank(source: pathlib.Path) -> str | None:
+    """Copies the bank at source to BANK, without its search index, and builds the index there.
+
+    Returns:
+        None when the copy has its index, else a line saying what went wrong.
+    """
+    if not (source / "index.md").exists():
+        return f"no bank at {source}: it has no index.md"
+    if source.resolve() != BANK.resolve():
+        index_name = json.loads((PLUGIN / "settings.json").read_text(encoding="utf-8"))["search_index_file"]
+        if BANK.exists():
+            shutil.rmtree(BANK)
+        shutil.copytree(source, BANK, ignore=shutil.ignore_patterns(index_name, index_name + ".tmp"))
+    done = subprocess.run([sys.executable, str(BUILD_SEARCH), str(BANK)], check=False)
+    return None if done.returncode == 0 else f"build_search.py failed on {BANK} (exit {done.returncode})"
+
+
 def make_session(folder: pathlib.Path) -> None:
     """Writes a fresh session folder: CLAUDE.md with the map and .claude/unfold.json."""
     if folder.exists():
@@ -122,14 +184,14 @@ def make_session(folder: pathlib.Path) -> None:
     (folder / ".claude" / "unfold.json").write_text(json.dumps({"banks": [str(BANK)]}) + "\n", encoding="utf-8")
 
 
-def run_one(setup: str, task: dict) -> str:
+def run_one(paths: Paths, setup: str, task: dict) -> str:
     """Runs one session and saves its stream-json transcript; returns a status line."""
     folder = SESSIONS / setup / task["id"]
     make_session(folder)
     command = ["claude", "-p", task["prompt"], *FLAGS]
     if setup == "unfold-on":
         command += ["--plugin-dir", str(PLUGIN)]
-    out = transcript(setup, task["id"])
+    out = transcript(paths, setup, task["id"])
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as handle:
         try:
@@ -209,9 +271,9 @@ def describe(call: dict) -> str:
     return f"{call.get('name')}: {arg[:140]}"
 
 
-def measure_one(setup: str, task: dict, ideas: dict[str, str]) -> dict:
+def measure_one(paths: Paths, setup: str, task: dict, ideas: dict[str, str]) -> dict:
     """Returns the row of one session, every value read from its transcript."""
-    evs = events(transcript(setup, task["id"]))
+    evs = events(transcript(paths, setup, task["id"]))
     calls = tool_calls(evs)
     calls_json = [json.dumps(c.get("input") or {}) for c in calls]
     text = final_text(evs)
@@ -291,14 +353,15 @@ def summarise(rows: list[dict]) -> dict:
     return summary
 
 
-def markdown(rows: list[dict], summary: dict) -> str:
+def markdown(rows: list[dict], summary: dict, bank_name: str) -> str:
     """Returns the page for the owner: one table, then every miss with what the agent did instead."""
     on, off = summary["unfold-on"], summary["map-only"]
     lines = [
         "# T10b results: do agents open the right note?",
         "",
-        "**For:** the owner. **What:** 10 work tasks whose answer is one of the owner's notes and 5 with no answer in the bank,",
-        "each run once in two Claude Code setups on the 100k bank. Every number is recomputed from the saved",
+        f"**For:** the owner. **What:** {on['answer_tasks']} work tasks whose answer is one of the owner's notes and "
+        f"{on['no_answer_tasks']} with no answer in the bank,",
+        f"each run once in two Claude Code setups on the {bank_name} bank. Every number is recomputed from the saved",
         "transcripts by `trials/run_agent_test.py measure`; `checks/check_t10b.py` checks them again.",
         "",
         "| Metric | unfold-on | map-only |",
@@ -367,42 +430,48 @@ def markdown(rows: list[dict], summary: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def measure() -> int:
+def measure(paths: Paths) -> int:
     """Recomputes every row from the transcripts and writes the two result files."""
-    tasks = load_tasks()
+    tasks = load_tasks(paths)
     ideas = trial_ideas()
     rows = []
     for setup in SETUPS:
         for task in tasks:
-            if transcript(setup, task["id"]).exists():
-                rows.append(measure_one(setup, task, ideas))
+            if transcript(paths, setup, task["id"]).exists():
+                rows.append(measure_one(paths, setup, task, ideas))
             else:
                 print(f"missing transcript {setup}/{task['id']}", file=sys.stderr)
     summary = summarise(rows)
-    RESULTS_JSON.write_text(json.dumps({"runs": rows, "summary": summary}, indent=2, ensure_ascii=False) + "\n",
-                            encoding="utf-8")
-    RESULTS_MD.write_text(markdown(rows, summary), encoding="utf-8")
+    paths.results.mkdir(parents=True, exist_ok=True)
+    paths.results_json.write_text(
+        json.dumps({"runs": rows, "summary": summary}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    paths.results_md.write_text(markdown(rows, summary, paths.bank_name), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return 0
 
 
-def run(args: argparse.Namespace) -> int:
+def run(args: argparse.Namespace, paths: Paths) -> int:
     """Runs the sessions that have no finished transcript yet (or all, with --force)."""
+    if paths.bank is not None:
+        problem = copy_bank(paths.bank)
+        if problem:
+            print(problem, file=sys.stderr)
+            return 2
     if not (BANK / "index.md").exists():
-        print(f"no bank at {BANK}: copy trials/banks/100k there and run build_search.py on it", file=sys.stderr)
+        print(f"no bank at {BANK}: pass --bank FOLDER to copy one there and build its index", file=sys.stderr)
         return 2
     setups = SETUPS if args.setup == "all" else (args.setup,)
     only = set(args.only.split(",")) if args.only else None
-    todo = [(s, t) for s in setups for t in load_tasks()
-            if (only is None or t["id"] in only) and (args.force or not finished(transcript(s, t["id"])))]
+    todo = [(s, t) for s in setups for t in load_tasks(paths)
+            if (only is None or t["id"] in only) and (args.force or not finished(transcript(paths, s, t["id"])))]
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for line in pool.map(lambda st: run_one(*st), todo):
+        for line in pool.map(lambda st: run_one(paths, *st), todo):
             print(line, flush=True)
     return 0
 
 
-def main() -> int:
-    """Parses the command line and runs the chosen step."""
+def parse_args(argv: list[str] | None = None) -> tuple[argparse.Namespace, Paths]:
+    """Parses the command line; returns the arguments and the paths they name."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="step", required=True)
     run_parser = sub.add_parser("run")
@@ -410,9 +479,21 @@ def main() -> int:
     run_parser.add_argument("--only", default="")
     run_parser.add_argument("--force", action="store_true")
     run_parser.add_argument("--jobs", type=int, default=3)
-    sub.add_parser("measure")
-    args = parser.parse_args()
-    return run(args) if args.step == "run" else measure()
+    measure_parser = sub.add_parser("measure")
+    for step_parser in (run_parser, measure_parser):
+        step_parser.add_argument("--bank", type=pathlib.Path, default=None,
+                                 help=f"the bank to test (default: the copy already at {BANK})")
+        step_parser.add_argument("--tasks", type=pathlib.Path, default=TASKS)
+        step_parser.add_argument("--runs", type=pathlib.Path, default=RUNS)
+        step_parser.add_argument("--results", type=pathlib.Path, default=RESULTS)
+    args = parser.parse_args(argv)
+    return args, Paths(bank=args.bank, tasks=args.tasks, runs=args.runs, results=args.results)
+
+
+def main() -> int:
+    """Parses the command line and runs the chosen step."""
+    args, paths = parse_args()
+    return run(args, paths) if args.step == "run" else measure(paths)
 
 
 if __name__ == "__main__":

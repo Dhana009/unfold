@@ -17,7 +17,7 @@ with and without the stored questions? **Built:** 2026-11-30, task T9.
 | `run_test.py` | Task T10: searches every test question on both banks, with and without the stored questions; `--bank 10k\|100k\|all`, `--json` | yes |
 | `results.json`, `results.md` | T10 results: every number and each question's top 10; the table for the owner with pass lines and misses | yes |
 | `agent-tasks.json` | Task T10b: 10 work tasks whose answer is one of the owner's notes and 5 with none; written by the coordinator | yes |
-| `run_agent_test.py` | Task T10b: `run` gives each task to a Claude Code session in two setups (unfold-on, map-only) outside the repository; `measure` recomputes every number from the transcripts | yes |
+| `run_agent_test.py` | Task T10b: `run` gives each task to a Claude Code session in two setups (unfold-on, map-only) outside the repository; `measure` recomputes every number from the transcripts. `--bank`, `--tasks`, `--runs`, `--results` (both steps) point it at another bank, task list, transcript folder and results folder; `run --bank` copies the bank to its work folder and builds the search index there | yes |
 | `agent-runs/` | T10b transcripts, `<setup>/<task id>.jsonl` (stream-json) | no (ignored) |
 | `agent-results.json`, `agent-results.md` | T10b results: one row per session; the table for the owner with every miss | yes |
 
