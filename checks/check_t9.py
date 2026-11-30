@@ -6,6 +6,7 @@ MS MARCO passages with published docTTTTTquery questions); if A does not help, B
 """
 
 import json
+import os
 import pathlib
 import random
 import re
@@ -15,7 +16,8 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 T = ROOT / "trials"
-KM = pathlib.Path("/Users/apple/personal/learning-mode/learning/knowledge-map")
+# The owner's private notes folder the planted ideas came from; set UNFOLD_NOTES_DIR to re-run this check.
+KM = pathlib.Path(os.environ.get("UNFOLD_NOTES_DIR", "notes-folder-not-set"))
 EXAMPLE_IDEAS = {"small-prs", "front-door", "boiled-frog"}
 problems = []
 
