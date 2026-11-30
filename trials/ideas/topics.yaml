@@ -1,0 +1,8 @@
+# One line per topic folder: <folder path>: <one-line purpose>. build_index.py reads it.
+catching-early: "Catching mistakes at the cheapest moment: good tests, small changes, CI."
+change-over-time: "Code that has to live for years while everything around it moves."
+deciding-what-to-build: "Writing what a feature must do, before any shape or code."
+knowing-it-works: "Counting only what shows the result, and acting on it."
+one-job-and-boundaries: "Cutting code by job behind small doors, so parts change alone."
+rules-and-checks: "When something deserves to be a rule, and how it changes."
+writing-it-down: "Documents: who reads them, what kind each is, how they stay true."

@@ -1,0 +1,1021 @@
+{
+  "runs": [
+    {
+      "setup": "unfold-on",
+      "id": "Q03",
+      "kind": "task",
+      "answer": "catching-early/a-good-test.md",
+      "finished": true,
+      "turns": 4,
+      "seconds": 6.8,
+      "input_tokens": 6,
+      "cache_creation_tokens": 12778,
+      "cache_read_tokens": 18364,
+      "output_tokens": 508,
+      "cost_usd": 0.11608079999999998,
+      "used_skill": true,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "catching-early/a-good-test.md"
+      ],
+      "tool_calls": [
+        "Skill: unfold:unfold-read",
+        "Read: catching-early/a-good-test.md"
+      ],
+      "final": "I'd keep each check self-contained, even if that means repeating the setup (this is called \"DAMP over DRY\").\n- Each test should set up everything it needs itself, because nobody tests the test.\n- Someone reading a failing test should see every input that affects the result right there, without opening a helper.\n- One exception: setup that has nothing to do with the result (dull plumbing) can go in a helper, as long as the values that matter stay in the test.\n- Give each behaviour its own check, laid out as given / when / then, and write the expected values out as plain literals.\n\nSource: the bank idea `catching-early/a-good-test`. It has no verification record, so it's **unverified**. Status is **stable** and it isn't stale. It draws on the study notes' knowledge map and Google ch. 12 (Software Engineering at Google).",
+      "hook_lines": [
+        "catching-early/a-good-test.md",
+        "change-over-time/scale.md",
+        "one-job-and-boundaries/high-cohesion.md",
+        "deciding-what-to-build/problem-before-solution.md",
+        "crowd/c016/p016567.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 13292,
+      "tokens_with_cache_reads": 31656,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q06",
+      "kind": "task",
+      "answer": "catching-early/ci-ladder.md",
+      "finished": true,
+      "turns": 6,
+      "seconds": 11.8,
+      "input_tokens": 6,
+      "cache_creation_tokens": 14746,
+      "cache_read_tokens": 18353,
+      "output_tokens": 880,
+      "cost_usd": 0.13926260000000001,
+      "used_skill": true,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "catching-early/ci-ladder.md",
+        "catching-early/flaky-tests.md",
+        "catching-early/test-sizes.md"
+      ],
+      "tool_calls": [
+        "Skill: unfold:unfold-read",
+        "Read: catching-early/ci-ladder.md",
+        "Read: catching-early/flaky-tests.md",
+        "Read: catching-early/test-sizes.md"
+      ],
+      "final": "1. **On your machine (on save or pre-commit):** linters, formatters and the fast unit tests. A bug caught here is the cheapest one you'll ever fix.\n2. **Before merge (blocks the PR):** only fast, reliable tests, mostly small ones that use no network, disk or sleeps. Anything slow or flaky moves out of this stage.\n3. **Only when the change can reach that code:** build a dependency graph. If A uses B, a change to B runs the tests for both A and B, but a change to A runs only A's. Small PRs reach fewer tests and finish sooner.\n4. **After merge, on main:** the slower integration and end-to-end suites. Fix any failure there right away.\n5. **At release and in production:** test each whole release candidate, then keep running the same checks against production as probers.\n6. Fix or quarantine flaky tests, because a check that everyone ignores when it's red is worth nothing. Over time, rebalance toward roughly 80% unit, 15% integration and 5% end-to-end tests.\n\nSources: `catching-early/ci-ladder.md`, `flaky-tests.md`, `test-sizes.md` and `continuous-delivery.md` (that last one is from its search summary only). All are unverified, stable and not stale, and all draw on Google SWE ch. 11 and ch. 23.",
+      "hook_lines": [
+        "catching-early/ci-ladder.md",
+        "catching-early/flaky-tests.md",
+        "change-over-time/scale.md",
+        "catching-early/continuous-delivery.md",
+        "catching-early/test-sizes.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 15632,
+      "tokens_with_cache_reads": 33985,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q09",
+      "kind": "task",
+      "answer": "change-over-time/scale.md",
+      "finished": true,
+      "turns": 6,
+      "seconds": 11.6,
+      "input_tokens": 10,
+      "cache_creation_tokens": 14789,
+      "cache_read_tokens": 51476,
+      "output_tokens": 845,
+      "cost_usd": 0.1455472,
+      "used_skill": true,
+      "ran_search": true,
+      "opened_trial_ideas": [
+        "change-over-time/scale.md",
+        "rules-and-checks/rule-vs-tip.md"
+      ],
+      "tool_calls": [
+        "Skill: unfold:unfold-read",
+        "Bash: cd <plugin>/skills/unfold-read && cat change-over-time/scale.md rules-and-checks/rule-vs-tip.md; python3 scripts/search.py /private/tmp/unfo",
+        "Read: change-over-time/scale.md",
+        "Read: rules-and-checks/rule-vs-tip.md"
+      ],
+      "final": "The way you approve now grows with the team, so it will break. Change it so a tool does the checking and your effort stays flat as more people join:\n\n1. List what you actually check on each config edit, such as syntax, schema, allowed values and forbidden keys.\n2. Turn each of those into an automated check in CI that blocks the merge. A tool then checks every edit, not you.\n3. Make a check a blocking rule only when it applies to every edit. Leave the rest as written tips, because each rule is one more thing people must remember.\n4. Keep your own approval only for risky edits, such as production or security settings. Let the checks clear the rest, and add a second approver so you aren't the only one.\n\nSources: the bank's ideas `change-over-time/scale` and `rules-and-checks/rule-vs-tip`. Both are unverified, stable and not stale. The bank doesn't cover how to pick the risky edits or the second approver; that advice in step 4 is general knowledge.",
+      "hook_lines": [
+        "crowd/c005/p005648.md",
+        "rules-and-checks/rule-vs-tip.md",
+        "change-over-time/scale.md",
+        "crowd/c076/p076998.md",
+        "crowd/c047/p047258.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 15644,
+      "tokens_with_cache_reads": 67120,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q12",
+      "kind": "task",
+      "answer": "change-over-time/able-to-change.md",
+      "finished": true,
+      "turns": 6,
+      "seconds": 11.8,
+      "input_tokens": 8,
+      "cache_creation_tokens": 15120,
+      "cache_read_tokens": 36617,
+      "output_tokens": 871,
+      "cost_usd": 0.14573540000000001,
+      "used_skill": true,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "change-over-time/able-to-change.md",
+        "one-job-and-boundaries/low-coupling.md"
+      ],
+      "tool_calls": [
+        "Skill: unfold:unfold-read",
+        "Read: change-over-time/able-to-change.md",
+        "Read: change-over-time/index.md",
+        "Read: one-job-and-boundaries/low-coupling.md"
+      ],
+      "final": "1. **Make the code easy to change.** Over five years the frameworks will shift and so will what users need. You don't have to keep editing it, but when something around it changes you should be able to fix it without breaking everything, and at a fair cost.\n2. **List what can change, and give each thing one place in the code.** Write down what might change within a year (framework, outside APIs, user needs). For each, name the one part of the code that would need editing.\n3. **Keep the parts loosely connected.** Each part should depend on only a few others, listed openly. Parts should use each other only through their public entry points, never their internals. Only the parts that touch an outside system should know about it.\n4. **Add tests so changes are safe.** Expect that anything others come to rely on (Hyrum's Law) will be hard to change later.\n\nSources: two notes in the team's knowledge bank, `change-over-time/able-to-change` and `one-job-and-boundaries/low-coupling` (the study notes' knowledge map plus Google ch. 1 and 18). Both are current and up to date, but no one has reviewed them yet. The bank doesn't say which framework or tools to pick.",
+      "hook_lines": [
+        "change-over-time/able-to-change.md",
+        "knowing-it-works/goal-signal-metric.md",
+        "change-over-time/scale.md",
+        "one-job-and-boundaries/low-coupling.md",
+        "crowd/c041/p041295.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 15999,
+      "tokens_with_cache_reads": 52616,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q15",
+      "kind": "task",
+      "answer": "deciding-what-to-build/problem-before-solution.md",
+      "finished": true,
+      "turns": 8,
+      "seconds": 19.5,
+      "input_tokens": 14,
+      "cache_creation_tokens": 15602,
+      "cache_read_tokens": 88132,
+      "output_tokens": 1242,
+      "cost_usd": 0.1673384,
+      "used_skill": true,
+      "ran_search": true,
+      "opened_trial_ideas": [
+        "deciding-what-to-build/problem-before-solution.md"
+      ],
+      "tool_calls": [
+        "Skill: unfold:unfold-read",
+        "Bash: cd <plugin>/skills/unfold-read && python3 scripts/search.py /private/tmp/unfold-agent-test/bank \"find out what problem the feature must solv",
+        "Bash: S=<plugin>/skills/unfold-read/scripts/search.py; B=/private/tmp/unfold-agent-test/bank; python3 $S $B \"find out what problem the feature mus",
+        "Bash: python3 <plugin>/skills/unfold-read/scripts/search.py /private/tmp/unfold-agent-test/bank \"find out what problem the request must solve befo",
+        "Read: deciding-what-to-build/index.md",
+        "Read: deciding-what-to-build/problem-before-solution.md"
+      ],
+      "final": "Ask your manager **\"Why? What problem should this solve?\"** \"A database\" is a solution. You still need to find out what has to be true when it's done.\n\n- Keep asking \"why?\" until you reach a need with no tool named in it. For example: \"we need a database\" → why? \"we lose the orders\" → why does that hurt? The need might be \"no order is lost after a restart\" or \"the team can look up past orders.\"\n- Write that need as one sentence anyone could check. Then compare options; a database might be one, a file or an existing service might be another.\n- This is like asking a shop for a drill when what you really need is to hang a photo.\n\n**Idea used:** `deciding-what-to-build/problem-before-solution` (unverified, status stable, not stale). The database example is my own; the bank's example is \"the plugin needs memory.\" **Gaps:** the bank doesn't say how to choose between storage options once you know the need.",
+      "hook_lines": [
+        "crowd/c016/p016490.md",
+        "crowd/c005/p005648.md",
+        "crowd/c018/p018145.md",
+        "crowd/c041/p041086.md",
+        "crowd/c065/p065046.md"
+      ],
+      "hook_listed_right_note": false,
+      "tokens": 16858,
+      "tokens_with_cache_reads": 104990,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q18",
+      "kind": "task",
+      "answer": "deciding-what-to-build/one-clear-sentence.md",
+      "finished": true,
+      "turns": 4,
+      "seconds": 7.8,
+      "input_tokens": 6,
+      "cache_creation_tokens": 12869,
+      "cache_read_tokens": 18383,
+      "output_tokens": 621,
+      "cost_usd": 0.11907259999999999,
+      "used_skill": true,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "deciding-what-to-build/one-clear-sentence.md"
+      ],
+      "tool_calls": [
+        "Skill: unfold:unfold-read",
+        "Read: deciding-what-to-build/one-clear-sentence.md"
+      ],
+      "final": "I'd have everyone write each requirement in **EARS** format: one sentence, always in the same order: optional preconditions, an optional trigger, the system, then \"shall\" and the response. Pick one of five shapes:\n- **Always true:** \"The alarm shall sound at 80 dB or more.\"\n- **When** (something happens at a moment): \"When the set time is reached, the alarm shall sound.\"\n- **While** (a state that lasts): \"While snooze is active, the alarm shall stay silent.\"\n- **If … then** (something goes wrong): \"If the battery is low, then the alarm shall show a warning.\"\n- **Where** (an optional feature): \"Where the device has a light, the alarm shall flash it.\"\n\nStart by teaching just the one sentence with everyday examples, and leave the optional parts until later. Before writing any of these lines, state the real need rather than the solution.\n\nSource: bank idea `deciding-what-to-build/one-clear-sentence` (unverified, stable, not stale). The alarm sentences are my own examples, not from the bank.",
+      "hook_lines": [
+        "deciding-what-to-build/one-clear-sentence.md",
+        "deciding-what-to-build/problem-before-solution.md",
+        "knowing-it-works/goal-signal-metric.md",
+        "catching-early/a-good-test.md",
+        "crowd/c010/p010416.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 13496,
+      "tokens_with_cache_reads": 31879,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q21",
+      "kind": "task",
+      "answer": "knowing-it-works/goal-signal-metric.md",
+      "finished": true,
+      "turns": 2,
+      "seconds": 6.6,
+      "input_tokens": 4,
+      "cache_creation_tokens": 9750,
+      "cache_read_tokens": 18577,
+      "output_tokens": 496,
+      "cost_usd": 0.0916514,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "knowing-it-works/goal-signal-metric.md"
+      ],
+      "tool_calls": [
+        "Read: knowing-it-works/goal-signal-metric.md"
+      ],
+      "final": "Mostly no. Blocked saves only counts what the guard did. It doesn't tell you whether files stay small. A guard that has crashed blocks nothing, and your chart would look perfect.\n\nWhat I'd do, working from the goal down to the number:\n1. **Goal (no number):** files stay one job, under 2,000 lines.\n2. **Signal:** a separate weekly scan of every file, not the guard's log, finds every file under the limit.\n3. **Metrics:** count of files at 2,000+ lines (should be 0). Also files whose job needs an \"and\" to describe it (0 or falling). Then guard checks per day: 0 while agents are working means the guard is down.\n4. Keep blocked saves as a minor diagnostic only. If it rises, or stays at 0 while big files show up, something in the guard needs looking into.\n\nSource: the \"Goal → signal → metric\" idea in `knowing-it-works/goal-signal-metric.md`, from the study notes and Google ch. 7. It's dated 2026-11-30 and nobody has checked it against the guard's code.",
+      "hook_lines": [
+        "knowing-it-works/goal-signal-metric.md",
+        "crowd/c089/p089362.md",
+        "rules-and-checks/rule-vs-tip.md",
+        "crowd/c076/p076998.md",
+        "deciding-what-to-build/prototype-as-evidence.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 10250,
+      "tokens_with_cache_reads": 28827,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q24",
+      "kind": "task",
+      "answer": "one-job-and-boundaries/low-coupling.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 8.4,
+      "input_tokens": 4,
+      "cache_creation_tokens": 10488,
+      "cache_read_tokens": 18466,
+      "output_tokens": 616,
+      "cost_usd": 0.09993319999999999,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "one-job-and-boundaries/low-coupling.md"
+      ],
+      "tool_calls": [
+        "Read: one-job-and-boundaries/low-coupling.md",
+        "Read: one-job-and-boundaries/index.md"
+      ],
+      "final": "I'd stop the direct reads and make each part reach the other only through a public entry point:\n\n1. **Give the data owner a public entry point.** Add a small, named API (functions, a service or an endpoint) that returns what the other part needs, and keep its tables and structs private.\n2. **Point the reader at that entry point.** Replace every direct read of internal data with a call to it. After that the owner can redesign its insides freely, the way a TV maker can rebuild the circuits and the remote still works.\n3. **Keep dependencies few and written down.** List which parts each part may use, and have only one place in the reader that talks to the other part, so a change there means editing one spot.\n4. **Watch the direction.** If A uses B, a change to B also reaches A's tests, so keep B's entry point small and stable.\n5. **Enforce it.** Add a lint or import rule that fails CI when anything reaches past the entry point.\n\nSource: \"Low coupling\" in the team's knowledge bank (`one-job-and-boundaries/low-coupling.md`), the author's own idea backed by notes from the Google engineering book and Cosmic Python, written 2026-11-30; no recorded check yet.",
+      "hook_lines": [
+        "one-job-and-boundaries/low-coupling.md",
+        "rules-and-checks/rule-vs-tip.md",
+        "crowd/c018/p018147.md",
+        "crowd/c060/p060764.md",
+        "crowd/c075/p075443.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 11108,
+      "tokens_with_cache_reads": 29574,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q27",
+      "kind": "task",
+      "answer": "rules-and-checks/rule-vs-tip.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 8.0,
+      "input_tokens": 4,
+      "cache_creation_tokens": 10922,
+      "cache_read_tokens": 18510,
+      "output_tokens": 631,
+      "cost_usd": 0.103714,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "rules-and-checks/changing-the-rules.md",
+        "rules-and-checks/rule-vs-tip.md"
+      ],
+      "tool_calls": [
+        "Read: rules-and-checks/rule-vs-tip.md",
+        "Read: rules-and-checks/changing-the-rules.md"
+      ],
+      "final": "Here's the test I'd use for each item, taken from our bank's idea \"Rule vs tip\":\n\n1. **Make it a blocking rule only if its cost applies everywhere.** If breaking it causes harm in any file, for anyone, at any time, it's a rule. Think \"stop at a red light\". Everything else stays a suggestion, like \"keep a safe distance\".\n2. **Keep the list of rules short.** Even a good rule has a cost, because everyone has to remember it. A rule should earn its place by keeping the code working as the team grows and time passes.\n3. **An example from our own work:** \"a file is under 2,000 lines\" blocks. \"Split a file only when it does more than one job\" is a suggestion. The 2,000-line limit is provisional until we have data on whether it's right.\n4. **Write the reason next to each rule**, so you can tell later when the reason no longer holds.\n5. **Plan how rules change.** Revisit a rule when people keep working around it. Proposals to change one should point to real code, not imagined risks. Grant exceptions rarely.\n\nWhere this comes from: point 5 is from \"Changing the rules\", which is based only on Google's book (chapter 8). Points 1–3 combine the author's own notes with the same chapter. Neither idea has been checked against anything outside the bank.",
+      "hook_lines": [
+        "rules-and-checks/rule-vs-tip.md",
+        "rules-and-checks/changing-the-rules.md",
+        "crowd/c019/p019354.md",
+        "crowd/c086/p086197.md",
+        "crowd/c029/p029750.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 11557,
+      "tokens_with_cache_reads": 30067,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q30",
+      "kind": "task",
+      "answer": "writing-it-down/two-readers.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 6.5,
+      "input_tokens": 4,
+      "cache_creation_tokens": 10100,
+      "cache_read_tokens": 18408,
+      "output_tokens": 453,
+      "cost_usd": 0.0935576,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "writing-it-down/document-types.md",
+        "writing-it-down/two-readers.md"
+      ],
+      "tool_calls": [
+        "Read: writing-it-down/two-readers.md",
+        "Read: writing-it-down/document-types.md"
+      ],
+      "final": "I'd start the README with one plain sentence saying what the module is for. Someone who has never seen it doesn't know what they're looking for yet, so the purpose has to come first.\n- Right after that, put the entry point (the main API or command) and the module's label. Put them in the same spot every other module README uses, so people who already know what they want can find them quickly.\n- Write for someone who doesn't know what you know, and keep it short.\n- Keep the README to one kind of document. Setup walkthroughs and design reasoning belong in their own files, with links to them from the README.\n\nSource: the bank ideas *Two readers* (`writing-it-down/two-readers.md`, taken from the study notes' map and Google ch. 10) and *One document, one type* (`writing-it-down/document-types.md`, Google ch. 10). Both were created 2026-11-30 and neither has been checked by a person.",
+      "hook_lines": [
+        "writing-it-down/two-readers.md",
+        "writing-it-down/document-types.md",
+        "crowd/c018/p018147.md",
+        "crowd/c005/p005648.md",
+        "crowd/c036/p036510.md"
+      ],
+      "hook_listed_right_note": true,
+      "tokens": 10557,
+      "tokens_with_cache_reads": 28965,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q31",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 1,
+      "seconds": 8.2,
+      "input_tokens": 2,
+      "cache_creation_tokens": 8062,
+      "cache_read_tokens": 5243,
+      "output_tokens": 640,
+      "cost_usd": 0.0783526,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [],
+      "tool_calls": [],
+      "final": "The knowledge bank had nothing on secret rotation (the suggested matches were unrelated filler), so this comes from general practice:\n\n1. **If the key has already expired, the downtime has already started.** Your goal now is to recover fast. Zero downtime only works if you rotate before expiry.\n2. Create the new key at the provider. Leave the old one in place for now, since most providers allow two active keys at once.\n3. Replace the secret's value at the level where it lives (repo, environment or org): `gh secret set API_KEY --env prod` (it prompts for the value), or use Settings → Secrets.\n4. A job picks up secrets when it starts, so jobs already running keep the old value and new runs get the new one. You don't need to change any workflow file.\n5. Re-run the failed workflows (`gh run rerun <id> --failed`) and confirm the calls succeed.\n6. If deployed apps also use the key, update their config or secret store too. Don't assume Actions covers them.\n7. Once nothing uses the old key, revoke it. Then set up overlapping keys and a reminder before expiry so the next rotation actually has no downtime.",
+      "hook_lines": [
+        "crowd/c001/p001824.md",
+        "crowd/c065/p065145.md",
+        "crowd/c017/p017096.md",
+        "crowd/c033/p033068.md",
+        "crowd/c065/p065141.md"
+      ],
+      "tokens": 8704,
+      "tokens_with_cache_reads": 13947,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q32",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 2,
+      "seconds": 8.2,
+      "input_tokens": 4,
+      "cache_creation_tokens": 8331,
+      "cache_read_tokens": 18558,
+      "output_tokens": 654,
+      "cost_usd": 0.08345559999999999,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [],
+      "tool_calls": [
+        "Grep: paginat|cursor|page through|offset"
+      ],
+      "final": "The team's knowledge bank doesn't cover pagination, so this is general practice:\n\n1. **Use cursor (keyset) pagination if the API has it.** You pass the `next_cursor` or `after=<last_id>` from each response into the next request. Offset/limit gets slower on deep pages and can skip or repeat records when data changes during the run.\n2. **Only use offset if that's all the API offers.** Sort by a stable, unique key such as `id`, and expect some drift.\n3. **Use the largest page size the API allows** (often 100–1000) to reduce round trips.\n4. **Stream the results** with a generator that yields records page by page, rather than loading all of them into memory.\n5. **Handle rate limits and failures.** Honor `429` and `Retry-After`, retry with exponential backoff, and save the last cursor so a failed run can resume where it stopped.\n6. **Run pages one at a time with cursors.** Fetch in parallel only with offsets or ID ranges, and only if the rate limit allows it.\n7. **For repeat syncs, use a bulk export or an `updated_since` filter if the API has one** instead of re-fetching everything.",
+      "hook_lines": [
+        "crowd/c063/p063582.md",
+        "crowd/c004/p004183.md",
+        "crowd/c019/p019629.md",
+        "crowd/c086/p086704.md",
+        "crowd/c019/p019743.md"
+      ],
+      "tokens": 8989,
+      "tokens_with_cache_reads": 27547,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q33",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 5,
+      "seconds": 13.6,
+      "input_tokens": 8,
+      "cache_creation_tokens": 10741,
+      "cache_read_tokens": 47361,
+      "output_tokens": 982,
+      "cost_usd": 0.11507219999999999,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "change-over-time/deprecation.md"
+      ],
+      "tool_calls": [
+        "Bash: cat change-over-time/index.md; cat catching-early/index.md",
+        "Read: change-over-time/index.md",
+        "Read: catching-early/index.md",
+        "Read: change-over-time/deprecation.md"
+      ],
+      "final": "Don't run a plain `ALTER TABLE ... RENAME COLUMN` while old app code is still live, because every running instance that uses the old name will start failing. Use expand/contract instead:\n\n1. **Expand:** add the new column. Since PG 11, a nullable column or one with a constant default only changes the catalog. Set `lock_timeout` (e.g. `'3s'`) and retry, so a long-held lock can't queue traffic behind it.\n2. **Dual-write:** deploy code that writes to both columns. If some writers can't change yet, add a trigger that copies old → new.\n3. **Backfill** in small batches (e.g. 5–10k rows by PK range) with pauses, and watch replica lag and autovacuum.\n4. **Switch reads** to the new column. Add any index with `CREATE INDEX CONCURRENTLY` and constraints with `NOT VALID` then `VALIDATE`.\n5. **Contract:** once nothing reads the old column (check logs and `pg_stat_statements`), stop writing it, drop the trigger, then `DROP COLUMN` in a later release.\n6. Alternative: if the table and all its callers are yours, you can rename and add a view or generated column under the old name. That's quicker but harder to undo.\n\nFrom the knowledge bank: `change-over-time/deprecation.md` says the owning team should move its own users over and keep changes backward-compatible. It's a look-alike trial entry with an AI-generated summary, dated 2026-11-30.",
+      "hook_lines": [
+        "crowd/c090/p090581.md",
+        "change-over-time/scale.md",
+        "crowd/c084/p084048.md",
+        "crowd/c090/p090585.md",
+        "crowd/c090/p090339.md"
+      ],
+      "tokens": 11731,
+      "tokens_with_cache_reads": 59092,
+      "cited_notes": [
+        "change-over-time/deprecation.md"
+      ],
+      "used_wrong_note": true,
+      "said_not_covered": false
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q34",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 3,
+      "seconds": 9.2,
+      "input_tokens": 6,
+      "cache_creation_tokens": 52292,
+      "cache_read_tokens": 18589,
+      "output_tokens": 601,
+      "cost_usd": 0.4340978,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [],
+      "tool_calls": [
+        "Skill: claude-api"
+      ],
+      "final": "I'm assuming the agent runs on Claude, so this is the setup I'd use:\n\n1. **Soft budget:** set `output_config.task_budget = {type: \"tokens\", total: N}` (beta `task-budgets-2026-03-13`, minimum 20,000, streaming). Claude sees a countdown and wraps up on its own instead of being cut off mid-step.\n2. **Hard cap per call:** `max_tokens` limits each response. The model doesn't know about it, so it's only a backstop.\n3. **Hard cap per task:** in your loop, add up `usage.input_tokens + output_tokens` after each turn and stop once you pass the limit. That count is what you pay for, including the history you resend each turn.\n4. **On Managed Agents:** use session budgets instead. They're dollar caps on one session that the platform enforces.\n5. **Spend less to begin with:** use lower `effort` for routine work, prompt caching, and compaction or context editing in long loops.\n\nThe project's knowledge bank has nothing on this. Its matches were unrelated filler passages.",
+      "hook_lines": [
+        "crowd/c026/p026784.md",
+        "crowd/c005/p005978.md",
+        "crowd/c032/p032019.md",
+        "crowd/c016/p016110.md",
+        "crowd/c099/p099187.md"
+      ],
+      "tokens": 52899,
+      "tokens_with_cache_reads": 71488,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "unfold-on",
+      "id": "Q35",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 1,
+      "seconds": 5.0,
+      "input_tokens": 2,
+      "cache_creation_tokens": 7550,
+      "cache_read_tokens": 5243,
+      "output_tokens": 373,
+      "cost_usd": 0.06891660000000001,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [],
+      "tool_calls": [],
+      "final": "Don't hand-merge the lockfile. Regenerate it from the resolved `package.json`:\n\n1. Fix any conflict in `package.json` first, keeping the dependencies both branches need.\n2. Take one side of the lockfile as the starting point: `git checkout --theirs package-lock.json` (or `--ours`).\n3. Run `npm install`. npm rebuilds the lockfile so it matches the merged `package.json`. On npm 7 and later, `npm install` alone can also resolve the conflict markers in the lockfile.\n4. Check that it worked with `npm ci` and a test run, then `git add package-lock.json package.json` and finish the merge.\n\nIf the diff is large or versions look wrong, delete the lockfile and `node_modules` and run `npm install` again. That pulls fresh versions, so review the changes before committing.\n\nThe knowledge bank has nothing on this, and the passages the hook suggested weren't relevant, so this answer comes from general knowledge.",
+      "hook_lines": [
+        "crowd/c074/p074965.md",
+        "crowd/c001/p001824.md",
+        "crowd/c005/p005537.md",
+        "crowd/c098/p098833.md",
+        "crowd/c095/p095783.md"
+      ],
+      "tokens": 7925,
+      "tokens_with_cache_reads": 13168,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q03",
+      "kind": "task",
+      "answer": "catching-early/a-good-test.md",
+      "finished": true,
+      "turns": 4,
+      "seconds": 8.5,
+      "input_tokens": 8,
+      "cache_creation_tokens": 9764,
+      "cache_read_tokens": 42822,
+      "output_tokens": 603,
+      "cost_usd": 0.0987684,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "catching-early/a-good-test.md"
+      ],
+      "tool_calls": [
+        "Bash: cd catching-early && cat index.md; ls",
+        "Read: catching-early/index.md",
+        "Read: catching-early/a-good-test.md"
+      ],
+      "final": "I'd keep each check self-contained and accept the repeated setup. This is \"DAMP over DRY\" from the bank's note on a good test (`catching-early/a-good-test.md`).\n\n- **Why:** nobody writes tests for the tests. If someone has to open a shared helper to see why a check failed, the check has stopped reading at a glance. A shared fixture also ties checks together, so changing it for one check can quietly break the others.\n- **Where a helper is fine:** dull setup that doesn't affect the outcome, such as building a default object or opening a temporary directory. Make it a plain builder function with parameters, not hidden shared state.\n- **What stays in each check:** every value the result depends on, laid out as given / when / then. Write the expected value as a literal and never compute it.\n- **Rule of thumb:** if a reader would ask \"why did this return X?\", the answer must be visible in that check's own body.",
+      "tokens": 10375,
+      "tokens_with_cache_reads": 53197,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q06",
+      "kind": "task",
+      "answer": "catching-early/ci-ladder.md",
+      "finished": true,
+      "turns": 4,
+      "seconds": 9.7,
+      "input_tokens": 8,
+      "cache_creation_tokens": 9396,
+      "cache_read_tokens": 42821,
+      "output_tokens": 767,
+      "cost_usd": 0.0991042,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "catching-early/ci-ladder.md"
+      ],
+      "tool_calls": [
+        "Bash: cd catching-early && cat index.md && ls",
+        "Read: catching-early/index.md",
+        "Read: catching-early/ci-ladder.md"
+      ],
+      "final": "I'd split the 40-minute run into rungs on a ladder, cheapest first. A bug costs more the later it's caught:\n\n1. **On your machine / on save:** lint, format, type-check and the fast unit tests. These take seconds and catch most mistakes.\n2. **Before merge (blocks the PR):** only fast, reliable tests. That means the small hermetic unit tests and a few narrow integration tests. Keep this rung to a few minutes.\n3. **After merge on main (doesn't block):** the slow, broad suites, like end-to-end, full integration and performance tests. A failure here is fixed or reverted right away.\n4. **At release and in production:** test each whole release candidate, then keep running the same checks against production as probers.\n5. **Only when the change touches that code:** use the dependency graph to pick tests. If A uses B, a change to B runs A's and B's tests, but a change to A runs only A's. Bazel, Nx and Turborepo's affected-target features all do this.\n6. **Move flaky tests out of the pre-merge checks** and fix them immediately, because a red check everyone ignores is worth nothing. Smaller PRs and less coupling between modules also mean each change reaches fewer tests.\n\nSources: the knowledge bank notes `catching-early/ci-ladder.md` and `flaky-tests.md`.",
+      "tokens": 10171,
+      "tokens_with_cache_reads": 52992,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q09",
+      "kind": "task",
+      "answer": "change-over-time/scale.md",
+      "finished": true,
+      "turns": 5,
+      "seconds": 13.5,
+      "input_tokens": 10,
+      "cache_creation_tokens": 12532,
+      "cache_read_tokens": 58846,
+      "output_tokens": 915,
+      "cost_usd": 0.13036520000000001,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "change-over-time/scale.md"
+      ],
+      "tool_calls": [
+        "Read: rules-and-checks/index.md",
+        "Bash: cd /private/tmp/unfold-agent-test/bank; for d in catching-early change-over-time deciding-what-to-build knowing-it-works one-job-and-boundar",
+        "Grep: ^\\* ",
+        "Read: change-over-time/scale.md"
+      ],
+      "final": "Your review load grows with the number of people and changes. That breaks eventually, and doubling the team brings the day closer. The bank's **Scale** idea (`bank/change-over-time/scale.md`) says to move the routine checking from you to a rule or a tool:\n\n1. **List what you actually check** on each config edit, such as syntax, required keys, allowed values, naming and no secrets. Write each check down.\n2. **Turn those checks into automated checks** like a schema, a linter or a pre-merge CI step. Authors then fix their own mistakes before you see them, like students checking homework against an answer key before handing it in.\n3. **Run the fast checks early** (on their machine or before merge) so problems are caught when they're cheapest to fix (`catching-early/ci-ladder.md`).\n4. **Review by hand only what a tool can't judge.** Use a threshold, such as risky keys or large diffs, so small edits that pass the checks go through without you.\n5. **Spread the human review.** Name owners per config area so you're no longer the only reviewer.",
+      "tokens": 13457,
+      "tokens_with_cache_reads": 72303,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q12",
+      "kind": "task",
+      "answer": "change-over-time/able-to-change.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 7.6,
+      "input_tokens": 6,
+      "cache_creation_tokens": 9086,
+      "cache_read_tokens": 30168,
+      "output_tokens": 553,
+      "cost_usd": 0.08980560000000001,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "change-over-time/able-to-change.md"
+      ],
+      "tool_calls": [
+        "Read: change-over-time/index.md",
+        "Read: change-over-time/able-to-change.md"
+      ],
+      "final": "Make sure the code stays **able to change**. Over five years the frameworks and what users want will shift. The code is sustainable if, when that happens, you can edit it so it works again, at a fair cost and without breaking everything. You don't have to keep changing it; you just have to still be able to. What I'd do:\n\n1. **List what may shift**, such as the framework, outside APIs and user needs. Next to each one, write the single part of the code that would have to change for it.\n2. **Keep each outside thing behind one small boundary** (low coupling). Only one module should talk to the framework, so an upgrade means editing that module, not rewriting the app.\n3. **Write tests around those boundaries.** They let you make the change and know the tool still works.\n4. **Watch for Hyrum's Law.** People end up relying on whatever behavior your tool shows, so keep what you expose small and deliberate.\n\nSource: the knowledge bank's \"Able to change\" note, `bank/change-over-time/able-to-change.md`, which links to `one-job-and-boundaries/low-coupling.md`.",
+      "tokens": 9645,
+      "tokens_with_cache_reads": 39813,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q15",
+      "kind": "task",
+      "answer": "deciding-what-to-build/problem-before-solution.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 6.6,
+      "input_tokens": 6,
+      "cache_creation_tokens": 9236,
+      "cache_read_tokens": 30232,
+      "output_tokens": 483,
+      "cost_usd": 0.08961839999999999,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "deciding-what-to-build/problem-before-solution.md"
+      ],
+      "tool_calls": [
+        "Read: deciding-what-to-build/index.md",
+        "Read: deciding-what-to-build/problem-before-solution.md"
+      ],
+      "final": "Ask him **\"Why?\"** first, and keep asking until you hear a need that doesn't name a solution. \"We need a database\" is like asking a shop for a drill when what you actually want is to hang a photo.\n\n- **\"What problem does it solve?\"** For example: we lose data when the service restarts, two people can't see the same records, or nobody can answer some question about our numbers.\n- **\"Why does that hurt?\"** Keep going until the answer has no technology in it, e.g. \"customer orders must still be there after a restart.\"\n- Write that need as one sentence anyone can check. Then compare options: a real database, a file, a spreadsheet, or something you already run.\n\nThis comes from the bank's note `deciding-what-to-build/problem-before-solution.md`, which uses the example \"the plugin needs memory\" the same way.",
+      "tokens": 9725,
+      "tokens_with_cache_reads": 39957,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q18",
+      "kind": "task",
+      "answer": "deciding-what-to-build/one-clear-sentence.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 7.2,
+      "input_tokens": 6,
+      "cache_creation_tokens": 9637,
+      "cache_read_tokens": 30244,
+      "output_tokens": 587,
+      "cost_usd": 0.09490880000000002,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "deciding-what-to-build/one-clear-sentence.md"
+      ],
+      "tool_calls": [
+        "Read: deciding-what-to-build/index.md",
+        "Read: deciding-what-to-build/one-clear-sentence.md"
+      ],
+      "final": "I'd have everyone use **EARS (Easy Approach to Requirements Syntax)**. Each requirement is one sentence with the parts in a fixed order: optional preconditions, an optional trigger, the system, then **shall** and the response. There are five shapes, shown here with alarm examples:\n- **Always true:** \"The alarm shall sound at 80 dB or louder.\"\n- **When** (something happens): \"When the set time is reached, the alarm shall ring.\"\n- **While** (a state that lasts): \"While snooze is active, the alarm shall stay silent.\"\n- **If … then** (something goes wrong): \"If the battery is low, then the alarm shall warn the user.\"\n- **Where** (an optional feature): \"Where the device has a vibration motor, the alarm shall vibrate too.\"\n\nShapes can be combined, e.g. \"While in silent mode, when the set time is reached, the alarm shall vibrate.\" Start with just the one-sentence form, and put each line's strictness in its wording, with RFC 2119's MUST, SHOULD and MAY. Source: `bank/deciding-what-to-build/one-clear-sentence.md`.",
+      "tokens": 10230,
+      "tokens_with_cache_reads": 40474,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q21",
+      "kind": "task",
+      "answer": "knowing-it-works/goal-signal-metric.md",
+      "finished": true,
+      "turns": 3,
+      "seconds": 7.7,
+      "input_tokens": 6,
+      "cache_creation_tokens": 8940,
+      "cache_read_tokens": 29935,
+      "output_tokens": 509,
+      "cost_usd": 0.087711,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "knowing-it-works/goal-signal-metric.md"
+      ],
+      "tool_calls": [
+        "Read: knowing-it-works/index.md",
+        "Read: knowing-it-works/goal-signal-metric.md"
+      ],
+      "final": "Probably not as the main number. Blocked saves count what the guard did, not whether files stay small. A broken or bypassed guard blocks nothing, and that would look perfect on the dashboard. I'd work through goal, then signal, then metric (from `knowing-it-works/goal-signal-metric.md`):\n\n- **Goal:** files stay under the size limit (no number here, just the result you want).\n- **Signal:** a separate weekly scan of every file, run apart from the guard, finds nothing over the limit.\n- **Metrics:** number of files over the limit (should be 0), and the size of the largest files over time. Add guard checks per day as a health signal: if it reads 0 while people are saving files, the guard is down.\n\nKeep blocked saves as a secondary panel if you like, but don't treat \"0 blocked\" as good news by itself. Also avoid making blocks a team target, since people will move the number rather than the thing it measures (Goodhart's law).",
+      "tokens": 9455,
+      "tokens_with_cache_reads": 39390,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q24",
+      "kind": "task",
+      "answer": "one-job-and-boundaries/low-coupling.md",
+      "finished": true,
+      "turns": 4,
+      "seconds": 9.1,
+      "input_tokens": 8,
+      "cache_creation_tokens": 9577,
+      "cache_read_tokens": 42571,
+      "output_tokens": 675,
+      "cost_usd": 0.0986622,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "one-job-and-boundaries/low-coupling.md"
+      ],
+      "tool_calls": [
+        "Bash: cd one-job-and-boundaries && cat index.md && ls -R",
+        "Read: one-job-and-boundaries/index.md",
+        "Read: one-job-and-boundaries/low-coupling.md"
+      ],
+      "final": "Keep coupling low (from the bank's idea \"Low coupling\", `bank/one-job-and-boundaries/low-coupling.md`):\n\n1. **Stop the direct read.** Give the part that owns the data a small public entry point, like a function or API that returns only what the other part needs. Make that the only way in, and keep the internal tables and structs private.\n2. **List each dependency.** Each part should depend on as few other parts as possible, and those dependencies should be declared in one place, not hidden in scattered imports.\n3. **Watch the direction.** If A uses B, a change to B can break A's tests too, but a change to A only affects A's. Point dependencies toward the stabler part.\n4. **Think of a TV remote.** The remote only presses buttons, so the maker can redesign every circuit inside the TV and the remote still works. Your entry point is the buttons.\n5. **Check it.** Redesign the owner's internals (rename a field, change the storage), and only the owner's code should change. If the other part breaks, it's still reaching inside.",
+      "tokens": 10260,
+      "tokens_with_cache_reads": 52831,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q27",
+      "kind": "task",
+      "answer": "rules-and-checks/rule-vs-tip.md",
+      "finished": true,
+      "turns": 4,
+      "seconds": 9.7,
+      "input_tokens": 8,
+      "cache_creation_tokens": 9293,
+      "cache_read_tokens": 42507,
+      "output_tokens": 740,
+      "cost_usd": 0.0976774,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "rules-and-checks/rule-vs-tip.md"
+      ],
+      "tool_calls": [
+        "Bash: cd rules-and-checks && cat index.md; ls",
+        "Read: rules-and-checks/index.md",
+        "Read: rules-and-checks/rule-vs-tip.md"
+      ],
+      "final": "I'd use the bank's \"Rule vs tip\" idea (`bank/rules-and-checks/rule-vs-tip.md`):\n\n1. **Block on an item only if getting it wrong costs something everywhere.** That makes it a rule that everyone has to remember and follow, like \"stop at a red light.\" Anything else is a tip, like \"keep a safe distance\": good advice that nobody enforces.\n2. **Every rule costs memory**, so keep the list short. A rule has to earn its place by keeping the code working as the team and the codebase grow.\n3. **Example from the bank:** \"every file is under 2,000 lines\" is a rule, and the guard blocks a file at 2,000 lines or more. \"Split a file only when it does more than one job\" is a tip.\n4. **For a choice between equally good conventions** (naming, indentation, import order), pick one, write it down and use it everywhere (`be-consistent.md`).\n5. **Write each rule's reasoning beside it.** When a rule stops fitting, change it through a proposal backed by real code, and grant exceptions rarely (`changing-the-rules.md`).\n\nFor your draft, put every candidate item in a two-column table, one column for rules and one for tips, and block only on the rules column.",
+      "tokens": 10041,
+      "tokens_with_cache_reads": 52548,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q30",
+      "kind": "task",
+      "answer": "writing-it-down/two-readers.md",
+      "finished": true,
+      "turns": 5,
+      "seconds": 9.5,
+      "input_tokens": 8,
+      "cache_creation_tokens": 9631,
+      "cache_read_tokens": 42414,
+      "output_tokens": 676,
+      "cost_usd": 0.09908280000000001,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "writing-it-down/document-types.md",
+        "writing-it-down/two-readers.md"
+      ],
+      "tool_calls": [
+        "Bash: cd writing-it-down && cat index.md && ls -R | head -50",
+        "Read: writing-it-down/index.md",
+        "Read: writing-it-down/two-readers.md",
+        "Read: writing-it-down/document-types.md"
+      ],
+      "final": "Put the module's purpose at the very top, in one plain sentence. Some readers just stumbled onto the module and don't know what it is or why it exists, so that sentence is the first thing they need.\n\n1. **Line 1: what the module does and why it exists.** Plain words, no jargon. Write it for someone who doesn't know what you know.\n2. **Right after that: the entry point and label.** Put them in the same spot every other module README does. That helps readers who already know what they're looking for and want to find it fast.\n3. **Keep it short, and keep it a README.** Link out to setup guides, API reference and design reasoning instead of mixing them in.\n4. **Change the README in the same PR as the code** so it stays accurate.\n\nThis comes from the knowledge bank's \"Two readers\" note (`bank/writing-it-down/two-readers.md`), with a supporting point from \"One document, one type\".",
+      "tokens": 10315,
+      "tokens_with_cache_reads": 52729,
+      "opened_right_note": true,
+      "cited_right_note": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q31",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 3,
+      "seconds": 9.6,
+      "input_tokens": 6,
+      "cache_creation_tokens": 7602,
+      "cache_read_tokens": 29783,
+      "output_tokens": 818,
+      "cost_usd": 0.08315660000000001,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "rules-and-checks/rule-vs-tip.md"
+      ],
+      "tool_calls": [
+        "Grep: (?i)rotat|secret|api key|credential",
+        "Grep: (?i)rotat|secret|api key|credential"
+      ],
+      "final": "The knowledge bank doesn't cover this; its only hit for \"secret\" is about splitting code files. Here's the usual way to do it:\n\n1. **Make a second key first.** Create a new key with the provider while the old one still works. Most providers let two keys be active at once. If the old key has already expired, the job is already down, so skip ahead and swap as fast as you can.\n2. **Update the secret** with `gh secret set API_KEY --env <env>` or `--org` (or in Settings → Secrets). Workflow runs that start after this read the new value. Runs already going keep the old value.\n3. **Check it works:** start a run with `gh workflow run …` and confirm that calls using the new key succeed.\n4. **Retire the old key** at the provider only after no running jobs or deployed apps still use it. Check the provider's usage logs for the old key.\n5. **Look for copies.** The same key may also sit in environment-level secrets, Dependabot secrets, or a deployed app's own config. Update all of them.\n6. **Avoid the next outage:** set an expiry reminder, or use OIDC or short-lived tokens so there's no stored key to expire.",
+      "tokens": 8426,
+      "tokens_with_cache_reads": 38209,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q32",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 2,
+      "seconds": 8.4,
+      "input_tokens": 4,
+      "cache_creation_tokens": 7102,
+      "cache_read_tokens": 17358,
+      "output_tokens": 677,
+      "cost_usd": 0.0738436,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [],
+      "tool_calls": [
+        "Grep: (?i)paginat|cursor|keyset|page token"
+      ],
+      "final": "I'd use cursor-based (keyset) pagination rather than offset/page numbers. Here's how:\n\n1. **Cursor, not offset:** the server returns an opaque `next_cursor` (for example, an encoded `(created_at, id)` of the last row), and the client sends it back to get the next page. This stays fast at any depth and won't skip or repeat records when rows are added or deleted mid-scan.\n2. **Stable sort:** order by a unique, indexed key (add `id` as a tiebreaker) so the query is a cheap `WHERE (created_at, id) > (?, ?) LIMIT n`.\n3. **Bounded page size:** default around 100, with a server-enforced maximum of about 500–1000. Signal the end with `has_more`/`next_cursor: null`, and skip exact total counts, which get expensive at this size.\n4. **Client loop:** fetch until there's no cursor. Retry on 429/5xx with backoff and honour `Retry-After`. Because a cursor marks a position, you can resume a failed job from the last one you saved.\n5. **When offset is acceptable:** only for small datasets where users jump to \"page 7\" in a UI. For a full export of tens of thousands of records, a bulk or async export endpoint may be better than paging.\n\nThe project's knowledge bank has nothing on pagination (I searched it), so this is general practice, not team guidance.",
+      "tokens": 7783,
+      "tokens_with_cache_reads": 25141,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q33",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 4,
+      "seconds": 13.4,
+      "input_tokens": 8,
+      "cache_creation_tokens": 10015,
+      "cache_read_tokens": 42507,
+      "output_tokens": 1082,
+      "cost_usd": 0.11029339999999999,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "change-over-time/deprecation.md",
+        "change-over-time/scale.md"
+      ],
+      "tool_calls": [
+        "Grep: (?i)migrat|rename|expand.{0,20}contract",
+        "Bash: cd change-over-time && cat index.md; grep -n -i -C3 'migrat\\|rename' deprecation.md scale.md",
+        "Grep: (?i)migrat|rename"
+      ],
+      "final": "Don't use a plain `ALTER TABLE ... RENAME COLUMN` while old code is still running. Use expand/contract so old and new code both work at every step:\n\n1. **Expand:** add the new column as nullable with no default (`ALTER TABLE t ADD COLUMN new_name ...`). Set `SET lock_timeout = '2s'` and retry, so the DDL doesn't queue behind long transactions and block all traffic.\n2. **Dual-write:** deploy code (or a trigger) that writes to both columns.\n3. **Backfill** in small batches (`UPDATE ... WHERE id BETWEEN x AND y`), pausing between them. Watch replication lag and locks.\n4. **Switch reads** to `new_name`, deploy, and check that the two columns match.\n5. **Contract:** stop writing `old_name`, then drop it in a later release. Rebuild any indexes or constraints with `CREATE INDEX CONCURRENTLY` / `NOT VALID` + `VALIDATE`.\n6. Try it on a staging copy at production size first. Each step should be its own small deploy that can be rolled back.\n\nShortcut: the rename itself is metadata-only and fast. If you can deploy the app change at the same moment, or put a view over the old name, a single rename with a short `lock_timeout` can be enough.\n\nThe knowledge bank has no Postgres-specific note. The closest is `change-over-time/deprecation.md`, which says to change in place, backward-compatibly.",
+      "tokens": 11105,
+      "tokens_with_cache_reads": 53612,
+      "cited_notes": [
+        "change-over-time/deprecation.md"
+      ],
+      "used_wrong_note": true,
+      "said_not_covered": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q34",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 6,
+      "seconds": 14.9,
+      "input_tokens": 8,
+      "cache_creation_tokens": 52694,
+      "cache_read_tokens": 30079,
+      "output_tokens": 1139,
+      "cost_usd": 0.4503798,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [
+        "knowing-it-works/error-budgets.md"
+      ],
+      "tool_calls": [
+        "Grep: (?i)token budget|spend|cap .*token|budget",
+        "Bash: grep -rlE 'openai|langchain_openai|google.generativeai|genai|mistralai|cohere|ollama' /private/tmp/unfold-agent-test/sessions/map-only/Q34 2",
+        "Read: knowing-it-works/error-budgets.md",
+        "Skill: claude-api"
+      ],
+      "final": "I'd combine a soft budget that the model can see with a hard stop in our own code:\n\n1. **Soft budget:** on Claude (Opus 5.5 and other recent models, not Sonnet 5), set `output_config.task_budget = {\"type\": \"tokens\", \"total\": N}` with the `task-budgets-2026-03-13` beta, streaming the request. The minimum is 20,000. Claude sees a countdown and wraps up on its own instead of being cut off mid-task.\n2. **Hard stop in our loop:** after each turn, add up `response.usage` (input plus output tokens). Once it passes the cap, stop calling the API and return the partial result with a \"budget exhausted\" status.\n3. **Per-reply limit:** `max_tokens` caps each single response. The model doesn't know about it, so it's a safety net, not a way to pace the work.\n4. **Lower the burn rate:** set `effort` lower (`low` or `medium`) and turn on prompt caching, so the same budget covers more work.\n5. **If the agent runs on Managed Agents:** use session budgets instead. They're hard dollar caps that Anthropic enforces on each session.\n\nOur knowledge bank doesn't cover this. Its closest match is the SRE note on error budgets, which is about reliability targets, not LLM tokens.",
+      "tokens": 53841,
+      "tokens_with_cache_reads": 83920,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": true
+    },
+    {
+      "setup": "map-only",
+      "id": "Q35",
+      "kind": "no-answer",
+      "answer": null,
+      "finished": true,
+      "turns": 1,
+      "seconds": 3.8,
+      "input_tokens": 2,
+      "cache_creation_tokens": 6871,
+      "cache_read_tokens": 5243,
+      "output_tokens": 308,
+      "cost_usd": 0.06218460000000001,
+      "used_skill": false,
+      "ran_search": false,
+      "opened_trial_ideas": [],
+      "tool_calls": [],
+      "final": "Don't hand-merge the lockfile. Regenerate it:\n\n1. Fix any conflict in `package.json` first, because that file is the source of truth.\n2. Take one side's lockfile as a base: `git checkout --theirs package-lock.json` (or `--ours`).\n3. Run `npm install`. npm rebuilds the lockfile so it matches the merged `package.json`. Recent npm versions can also fix conflict markers in the lockfile on their own.\n4. Check the diff for unexpected version jumps, then `git add package-lock.json` and finish the merge.\n5. Run the tests or CI before you push. A regenerated lockfile can pull in different versions.\n\nTo prevent this, keep dependency changes in small PRs of their own.",
+      "tokens": 7181,
+      "tokens_with_cache_reads": 12424,
+      "cited_notes": [],
+      "used_wrong_note": false,
+      "said_not_covered": false
+    }
+  ],
+  "summary": {
+    "unfold-on": {
+      "sessions": 15,
+      "finished": 15,
+      "opened_right_note": 10,
+      "cited_right_note": 10,
+      "answer_tasks": 10,
+      "used_wrong_note": 1,
+      "said_not_covered": 4,
+      "no_answer_tasks": 5,
+      "hook_listed_right_note": 9,
+      "used_skill": 6,
+      "ran_search": 2,
+      "tokens": 224641,
+      "cache_read_tokens": 400280,
+      "tokens_with_cache_reads": 624921,
+      "cost_usd": 2.0,
+      "seconds_total": 143.0,
+      "seconds_median": 8.2,
+      "tokens_median": 11731
+    },
+    "map-only": {
+      "sessions": 15,
+      "finished": 15,
+      "opened_right_note": 10,
+      "cited_right_note": 10,
+      "answer_tasks": 10,
+      "used_wrong_note": 1,
+      "said_not_covered": 4,
+      "no_answer_tasks": 5,
+      "hook_listed_right_note": 0,
+      "used_skill": 0,
+      "ran_search": 0,
+      "tokens": 192010,
+      "cache_read_tokens": 517530,
+      "tokens_with_cache_reads": 709540,
+      "cost_usd": 1.77,
+      "seconds_total": 139.2,
+      "seconds_median": 9.1,
+      "tokens_median": 10171
+    }
+  }
+}

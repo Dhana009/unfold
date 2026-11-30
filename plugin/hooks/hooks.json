@@ -1,0 +1,16 @@
+{
+  "description": "Unfold: search the configured banks with every message and add the best ideas to the context",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/search_on_prompt.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

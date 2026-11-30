@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Search the Unfold banks with every message and add the best ideas to the agent's context.
+
+Agents left to choose skip the docs about half the time, so code starts the
+search instead (docs/decisions/finding/0015-code-starts-search.md). Claude
+Code runs this script as a UserPromptSubmit hook (hooks/hooks.json). It reads
+the hook's JSON on stdin, searches every configured bank with the prompt, and
+prints the best hook_top_n ideas (plugin/settings.json) as additional context:
+
+    {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                            "additionalContext": "<header>\n<bank>/<idea path> | <title> | <description>\n..."}}
+
+The banks come from two files, each {"banks": ["<bank root>", ...]}, and both
+apply (docs/decisions/store-and-build/0006-two-scopes.md):
+
+    <cwd>/.claude/unfold.json     repository scope
+    ~/.claude/unfold.json         system scope
+
+A relative bank root is read from the folder that holds .claude/.
+
+The hook never blocks the prompt: it always exits 0. No banks, no matches, or
+bad input print nothing. A missing or stale index adds one short hint line.
+Staleness comes from search.py's cheap check only (the folders and log.md,
+not every file), so the hook stays under a second at 1 lakh ideas
+(docs/decisions/finding/0017-change-check-at-rebuild.md).
+No model and no network; the search is search.py's SQLite FTS5 ranking.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills" / "unfold-read" / "scripts"))
+
+from build_search import SetupError, load_settings  # noqa: E402  pylint: disable=wrong-import-position
+from search import search_scored  # noqa: E402  pylint: disable=wrong-import-position
+
+CONFIG_NAME = pathlib.Path(".claude") / "unfold.json"
+HEADER = "Possibly relevant ideas from the Unfold bank; open the file before acting:"
+EVENT = "UserPromptSubmit"
+
+
+def config_banks(config: pathlib.Path) -> list[pathlib.Path]:
+    """Returns the bank roots that one unfold.json lists; [] when the file is missing or malformed."""
+    try:
+        data = json.loads(config.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    banks = data.get("banks") if isinstance(data, dict) else None
+    if not isinstance(banks, list):
+        return []
+    base = config.parent.parent
+    roots = []
+    for entry in banks:
+        if isinstance(entry, str) and entry.strip():
+            roots.append(base / pathlib.Path(entry.strip()).expanduser())
+    return roots
+
+
+def find_banks(cwd: str | None) -> list[pathlib.Path]:
+    """Returns the bank roots of the repository and system scopes, each once, repository first."""
+    configs = []
+    if cwd:
+        configs.append(pathlib.Path(cwd) / CONFIG_NAME)
+    configs.append(pathlib.Path.home() / CONFIG_NAME)
+    seen = set()
+    roots = []
+    for config in configs:
+        for root in config_banks(config):
+            resolved = root.resolve()
+            if resolved not in seen and resolved.is_dir():
+                seen.add(resolved)
+                roots.append(resolved)
+    return roots
+
+
+def search_banks(banks: list[pathlib.Path], prompt: str,
+                 settings: dict) -> tuple[list[str], list[pathlib.Path]]:
+    """Returns (the best idea lines over all banks, the banks whose index is missing or stale)."""
+    limit = int(settings["hook_top_n"])
+    found = []
+    needs_build = []
+    for bank in banks:
+        try:
+            results, stale = search_scored(bank, prompt, settings, limit, full_check=False)
+        except SetupError:
+            needs_build.append(bank)
+            continue
+        if stale:
+            needs_build.append(bank)
+        for path, title, description, score in results:
+            found.append((score, str(bank), path, title, description))
+    found.sort(key=lambda row: (row[0], row[1], row[2]))
+    lines = [f"{bank}/{path} | {title} | {description}" for _, bank, path, title, description in found[:limit]]
+    return lines, needs_build
+
+
+def context_for(event: dict) -> str:
+    """Returns the context to add for one hook event, or "" when there is nothing to say."""
+    prompt = event.get("prompt")
+    cwd = event.get("cwd")
+    if not isinstance(prompt, str) or not prompt.strip():
+        return ""
+    banks = find_banks(cwd if isinstance(cwd, str) else None)
+    if not banks:
+        return ""
+    lines, needs_build = search_banks(banks, prompt, load_settings())
+    parts = []
+    if lines:
+        parts = [HEADER, *lines]
+    if needs_build:
+        names = " ".join(str(bank) for bank in needs_build)
+        parts.append(f"Unfold: the search index is missing or out of date; run build_search.py on {names}")
+    return "\n".join(parts)
+
+
+def main() -> int:
+    """Prints the hook output; always returns 0 so the prompt is never blocked."""
+    try:
+        event = json.loads(sys.stdin.read())
+        if not isinstance(event, dict):
+            return 0
+        context = context_for(event)
+    except Exception:  # pylint: disable=broad-exception-caught
+        # A hook that fails must not stop the user's message.
+        return 0
+    if context:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": context}}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

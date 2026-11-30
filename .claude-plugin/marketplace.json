@@ -1,0 +1,27 @@
+{
+  "name": "unfold",
+  "description": "Unfold: a knowledge bank that agents reach through a map. Based on the Open Knowledge Format (OKF) skills by Google, Apache-2.0.",
+  "owner": {
+    "name": "Unfold authors"
+  },
+  "plugins": [
+    {
+      "name": "unfold",
+      "source": "./plugin",
+      "description": "Write a knowledge bank of one-idea files with a map that agents read first, and answer from it with sources and trust. Modified from the OKF skills (Apache-2.0).",
+      "version": "0.1.0",
+      "author": {
+        "name": "Unfold authors"
+      },
+      "license": "Apache-2.0",
+      "keywords": [
+        "unfold",
+        "knowledge",
+        "progressive-disclosure",
+        "open-knowledge-format",
+        "agent-skills"
+      ],
+      "category": "productivity"
+    }
+  ]
+}

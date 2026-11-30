@@ -1,0 +1,17 @@
+{
+  "name": "unfold",
+  "version": "0.1.0",
+  "description": "Write a knowledge bank of one-idea files with a map that agents read first, and answer from it with sources and trust. Modified from the Open Knowledge Format (OKF) skills by Google (Apache-2.0).",
+  "author": {
+    "name": "Unfold authors"
+  },
+  "homepage": "https://github.com/open-knowledge-format/open-knowledge-format",
+  "license": "Apache-2.0",
+  "keywords": [
+    "unfold",
+    "knowledge",
+    "progressive-disclosure",
+    "open-knowledge-format",
+    "agent-skills"
+  ]
+}

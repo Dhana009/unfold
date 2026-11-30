@@ -1,0 +1,10 @@
+upstream/open-knowledge-format/
+__pycache__/
+.pytest_cache/
+.unfold-search.sqlite
+trials/data/
+trials/banks/
+trials/agent-runs/
+
+.dispatch/
+.DS_Store

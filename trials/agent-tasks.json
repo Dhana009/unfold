@@ -1,0 +1,92 @@
+[
+  {
+    "id": "Q03",
+    "kind": "task",
+    "answer": "catching-early/a-good-test.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm writing checks for a new function and I keep copying the same setup into each one, so should I move it into shared helpers or keep each check self-contained?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q06",
+    "kind": "task",
+    "answer": "catching-early/ci-ladder.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm setting up our build pipeline and the pre-merge checks take forty minutes on every commit, so what should I run earlier, later, or only when the change touches that code?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q09",
+    "kind": "task",
+    "answer": "change-over-time/scale.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm the only person who approves every config edit and the team just doubled in size, so what should I do before this swamps me?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q12",
+    "kind": "task",
+    "answer": "change-over-time/able-to-change.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm building an internal tool we'll keep running for five years while the frameworks under it and what users want keep shifting, so what should I make sure is true of the code?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q15",
+    "kind": "task",
+    "answer": "deciding-what-to-build/problem-before-solution.md",
+    "prompt": "You are working in this project. A teammate asks: \"My manager just told me 'we need a database for this', so what should I ask him first?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q18",
+    "kind": "task",
+    "answer": "deciding-what-to-build/one-clear-sentence.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm writing specs for an alarm feature and every author phrases their lines differently and vaguely, so what format should we all use?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q21",
+    "kind": "task",
+    "answer": "knowing-it-works/goal-signal-metric.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm building a dashboard for our file-size guard and was going to count how many saves it blocked, so is that the right thing to measure?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q24",
+    "kind": "task",
+    "answer": "one-job-and-boundaries/low-coupling.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm splitting our app into parts and one of them reads another's internal data directly, so what should I do so that redesigning one won't break the other?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q27",
+    "kind": "task",
+    "answer": "rules-and-checks/rule-vs-tip.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm drafting our team's style guide, so how do I decide which items to block on and which to leave as suggestions?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q30",
+    "kind": "task",
+    "answer": "writing-it-down/two-readers.md",
+    "prompt": "You are working in this project. A teammate asks: \"I'm writing the README for a new module, so what should go at the very top for someone who has never seen it?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q31",
+    "kind": "no-answer",
+    "answer": null,
+    "prompt": "You are working in this project. A teammate asks: \"How do I rotate an expired API key stored in GitHub Actions secrets without any downtime?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q32",
+    "kind": "no-answer",
+    "answer": null,
+    "prompt": "You are working in this project. A teammate asks: \"What's the best way to page through a REST API that returns tens of thousands of records?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q33",
+    "kind": "no-answer",
+    "answer": null,
+    "prompt": "You are working in this project. A teammate asks: \"How should I run a Postgres schema migration that renames a column on a busy table?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q34",
+    "kind": "no-answer",
+    "answer": null,
+    "prompt": "You are working in this project. A teammate asks: \"How do I cap how many tokens an LLM agent can spend on a single task?\" Reply with what you would do, in at most 8 lines."
+  },
+  {
+    "id": "Q35",
+    "kind": "no-answer",
+    "answer": null,
+    "prompt": "You are working in this project. A teammate asks: \"How do I resolve a git merge conflict in a package-lock.json file?\" Reply with what you would do, in at most 8 lines."
+  }
+]

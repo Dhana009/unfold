@@ -1,0 +1,6 @@
+# One line per topic folder: <folder path>: <one-line purpose>. build_index.py reads it.
+change-over-time: The ideas about code that has to live for years while everything around it moves.
+rules-and-checks: When something deserves to be a rule, what kind of rule it is, and how a tool keeps it.
+writing-it-down: Where documents live, how each one is shaped, and how they stay true.
+references: Copies and cleaned excerpts that the ideas cite, kept inside the bank so every source can be opened.
+references/study-notes: Cleaned excerpts of the author's study notes, only the lines an idea uses.

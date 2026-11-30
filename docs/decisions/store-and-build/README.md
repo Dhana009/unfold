@@ -1,0 +1,17 @@
+# Problem 1: store and build
+
+**For:** anyone asking why Unfold is built this way
+**What:** the decisions on problem 1: store and build, one file each, in the official MADR 4.0.0 template
+
+| # | Decision |
+|---|---|
+| [0003](0003-progressive-disclosure.md) | Progressive disclosure: a map first, the file when needed |
+| [0004](0004-adopt-okf.md) | Adopt the official Open Knowledge Format, do not invent |
+| [0005](0005-keep-and-cut.md) | What to keep, cut and change in the OKF skills |
+| [0006](0006-two-scopes.md) | Where a bank lives: one repository or the whole system |
+| [0007](0007-maps-built-by-code.md) | Folder maps are built by code |
+| [0019](0019-self-contained-with-citations.md) | The repository is self-contained, and every source is cited |
+| [0020](0020-idea-body-pattern-form.md) | Every idea's body uses the short pattern form |
+| [0021](0021-no-personal-name.md) | No personal name in the public repository |
+| [0023](0023-last-checked-is-okf-verified.md) | "Last checked" is OKF's own verification, added only by the owner |
+| [0024](0024-batches-one-check-one-fix.md) | Convert notes in batches: write, one check, one fix, done |

@@ -1,0 +1,213 @@
+[
+  {
+    "id": "Q01",
+    "kind": "same-words",
+    "question": "What makes a good unit test that doesn't break every time I refactor or add a feature?",
+    "answer": "catching-early/a-good-test.md"
+  },
+  {
+    "id": "Q02",
+    "kind": "other-words",
+    "question": "How should I write my unit checks so they look at the output instead of which internal calls happened, and stay readable at a glance?",
+    "answer": "catching-early/a-good-test.md"
+  },
+  {
+    "id": "Q03",
+    "kind": "task",
+    "question": "I'm writing checks for a new function and I keep copying the same setup into each one, so should I move it into shared helpers or keep each check self-contained?",
+    "answer": "catching-early/a-good-test.md"
+  },
+  {
+    "id": "Q04",
+    "kind": "same-words",
+    "question": "On the CI ladder, which tests should run presubmit and which should wait until post-submit?",
+    "answer": "catching-early/ci-ladder.md"
+  },
+  {
+    "id": "Q05",
+    "kind": "other-words",
+    "question": "In a continuous integration pipeline, how do I decide which checks run before a merge and which run after it, based on what a commit can affect?",
+    "answer": "catching-early/ci-ladder.md"
+  },
+  {
+    "id": "Q06",
+    "kind": "task",
+    "question": "I'm setting up our build pipeline and the pre-merge checks take forty minutes on every commit, so what should I run earlier, later, or only when the change touches that code?",
+    "answer": "catching-early/ci-ladder.md"
+  },
+  {
+    "id": "Q07",
+    "kind": "same-words",
+    "question": "How do I make a repeated task scale so the human effort doesn't grow with the number of people or changes?",
+    "answer": "change-over-time/scale.md"
+  },
+  {
+    "id": "Q08",
+    "kind": "other-words",
+    "question": "When a shared library is updated, should the team that made the update migrate everyone, or should each user team do it themselves?",
+    "answer": "change-over-time/scale.md"
+  },
+  {
+    "id": "Q09",
+    "kind": "task",
+    "question": "I'm the only person who approves every config edit and the team just doubled in size, so what should I do before this swamps me?",
+    "answer": "change-over-time/scale.md"
+  },
+  {
+    "id": "Q10",
+    "kind": "same-words",
+    "question": "Our code is sustainable only if we're able to change it after a new Android or library version comes out, so how do we keep that cost fair without breaking everything?",
+    "answer": "change-over-time/able-to-change.md",
+    "note": "replaced 2026-11-30: first blind question was too close to a stored question; this is the first of 3 blind alternatives that passes"
+  },
+  {
+    "id": "Q11",
+    "kind": "other-words",
+    "question": "How do I keep a codebase maintainable when the platforms, libraries and user needs it depends on keep evolving over the years?",
+    "answer": "change-over-time/able-to-change.md"
+  },
+  {
+    "id": "Q12",
+    "kind": "task",
+    "question": "I'm building an internal tool we'll keep running for five years while the frameworks under it and what users want keep shifting, so what should I make sure is true of the code?",
+    "answer": "change-over-time/able-to-change.md"
+  },
+  {
+    "id": "Q13",
+    "kind": "same-words",
+    "question": "Why should a requirement state the problem before any solution, and how do I find the real need?",
+    "answer": "deciding-what-to-build/problem-before-solution.md"
+  },
+  {
+    "id": "Q14",
+    "kind": "other-words",
+    "question": "How do I get past a stakeholder's requested feature to the underlying need by asking why again and again?",
+    "answer": "deciding-what-to-build/problem-before-solution.md"
+  },
+  {
+    "id": "Q15",
+    "kind": "task",
+    "question": "My manager just told me 'we need a database for this', so what should I ask him first?",
+    "answer": "deciding-what-to-build/problem-before-solution.md"
+  },
+  {
+    "id": "Q16",
+    "kind": "same-words",
+    "question": "What are the five EARS shapes for writing each requirement as one clear sentence?",
+    "answer": "deciding-what-to-build/one-clear-sentence.md"
+  },
+  {
+    "id": "Q17",
+    "kind": "other-words",
+    "question": "Is there a standard template like 'When X happens, the system shall do Y' for wording requirements in a consistent way?",
+    "answer": "deciding-what-to-build/one-clear-sentence.md"
+  },
+  {
+    "id": "Q18",
+    "kind": "task",
+    "question": "I'm writing specs for an alarm feature and every author phrases their lines differently and vaguely, so what format should we all use?",
+    "answer": "deciding-what-to-build/one-clear-sentence.md"
+  },
+  {
+    "id": "Q19",
+    "kind": "same-words",
+    "question": "How do I go from a goal to a signal to a metric without starting from the number?",
+    "answer": "knowing-it-works/goal-signal-metric.md"
+  },
+  {
+    "id": "Q20",
+    "kind": "other-words",
+    "question": "How do I choose a KPI that shows the outcome we actually want rather than whatever number is easiest to count?",
+    "answer": "knowing-it-works/goal-signal-metric.md"
+  },
+  {
+    "id": "Q21",
+    "kind": "task",
+    "question": "I'm building a dashboard for our file-size guard and was going to count how many saves it blocked, so is that the right thing to measure?",
+    "answer": "knowing-it-works/goal-signal-metric.md"
+  },
+  {
+    "id": "Q22",
+    "kind": "same-words",
+    "question": "How do I keep low coupling so that changing one module doesn't break the others?",
+    "answer": "one-job-and-boundaries/low-coupling.md"
+  },
+  {
+    "id": "Q23",
+    "kind": "other-words",
+    "question": "How do I cut down dependencies between components so one can be fully redesigned inside without the others noticing?",
+    "answer": "one-job-and-boundaries/low-coupling.md"
+  },
+  {
+    "id": "Q24",
+    "kind": "task",
+    "question": "I'm splitting our app into parts and one of them reads another's internal data directly, so what should I do so that redesigning one won't break the other?",
+    "answer": "one-job-and-boundaries/low-coupling.md"
+  },
+  {
+    "id": "Q25",
+    "kind": "same-words",
+    "question": "When should something be a rule rather than a tip?",
+    "answer": "rules-and-checks/rule-vs-tip.md"
+  },
+  {
+    "id": "Q26",
+    "kind": "other-words",
+    "question": "When should a coding guideline become a mandatory, enforced policy instead of just recommended advice?",
+    "answer": "rules-and-checks/rule-vs-tip.md"
+  },
+  {
+    "id": "Q27",
+    "kind": "task",
+    "question": "I'm drafting our team's style guide, so how do I decide which items to block on and which to leave as suggestions?",
+    "answer": "rules-and-checks/rule-vs-tip.md"
+  },
+  {
+    "id": "Q28",
+    "kind": "same-words",
+    "question": "How do I write docs for two readers, seekers and stumblers?",
+    "answer": "writing-it-down/two-readers.md"
+  },
+  {
+    "id": "Q29",
+    "kind": "other-words",
+    "question": "How should I write documentation that works both for people who know exactly what they want and for people who are just browsing?",
+    "answer": "writing-it-down/two-readers.md"
+  },
+  {
+    "id": "Q30",
+    "kind": "task",
+    "question": "I'm writing the README for a new module, so what should go at the very top for someone who has never seen it?",
+    "answer": "writing-it-down/two-readers.md"
+  },
+  {
+    "id": "Q31",
+    "kind": "no-answer",
+    "question": "How do I rotate an expired API key stored in GitHub Actions secrets without any downtime?",
+    "answer": null
+  },
+  {
+    "id": "Q32",
+    "kind": "no-answer",
+    "question": "What's the best way to page through a REST API that returns tens of thousands of records?",
+    "answer": null
+  },
+  {
+    "id": "Q33",
+    "kind": "no-answer",
+    "question": "How should I run a Postgres schema migration that renames a column on a busy table?",
+    "answer": null
+  },
+  {
+    "id": "Q34",
+    "kind": "no-answer",
+    "question": "How do I cap how many tokens an LLM agent can spend on a single task?",
+    "answer": null
+  },
+  {
+    "id": "Q35",
+    "kind": "no-answer",
+    "question": "How do I resolve a git merge conflict in a package-lock.json file?",
+    "answer": null
+  }
+]
