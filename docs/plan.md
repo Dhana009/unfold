@@ -22,17 +22,11 @@ separate agent, complete with exact pointers, split by idea). Public repository:
 
 | Step | State |
 |---|---|
-| Problem 1 (store and build) | done |
-| Problem 2 (find at lakhs): T1–T10, T10b | done; T10b to be run again on the real bank |
-| Note format, split rule, clean-up of the 4 samples | done |
-| Fix pass on the 4 samples from their intent checks | done: all checks pass |
-| Intent checks again | done: no content missing in any of the 4 ([samples/coverage/](../samples/coverage/README.md)) |
-| Source check (every quote matches its source) | done: 147 of 169 supported, 0 made up ([samples/source-check/](../samples/source-check/README.md)) |
-| Fix pass 2: the 20 loose claims and exact pointers | done; re-check 183 of 187, last 4 fixed |
-| First group: Boiled frog's neighbours, Boiled frog split by idea | done: 9 notes, GROUP1 PASS; last quote check 370 of 386, 0 made up, 16 small unmarked lines open |
-| Leaner plan: excerpts out of search (0022) and remove the Hyrum tag patch; two slips into the writer's rules; batches of ~10 with one check and one fix | agreed ("yes", 2026-12-01); step 1 (0022) done: 0022 PASS; step 2 done (writer rules 11–12; decision 0024); step 3: batch 2 (10 notes the bank already points to) now; 31 cards left before it (29 ideas, 2 trials) |
-| 0022: source excerpts out of search, with a test | after that |
-| The rest of the 50 notes; agent test again; T11 review; T12 the owner decides | later |
+| Problem 1 (store and build), problem 2 (find at lakhs) | done |
+| All the owner's notes converted (39 notes and the guard case note) | done, 2026-12-01: in the owner's private bank repository, each with a meaning check and a quote check |
+| Agent test on the full bank (16 blind questions) | done: with the plugin, the right note was opened 12 of 12; without, 10 of 12; no false alarms in either |
+| Unfold trimmed to 4 sample notes; pushed (private) | done |
+| The owner: make Unfold public, the notes' licence, which notes the owner marks checked (0023) | waiting for the owner |
 
 Still open: where the converted bank lives; the licence for the notes' text; what "checked by the owner" means at lakhs.
 
