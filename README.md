@@ -58,7 +58,7 @@ On 10 real questions, an agent with the bank answers more of them right than wit
 In Claude Code:
 
 ```
-/plugin marketplace add <path to your copy of this repository>
+/plugin marketplace add Dhana009/unfold
 /plugin install unfold@unfold
 ```
 
