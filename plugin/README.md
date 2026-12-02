@@ -11,5 +11,5 @@
 | `types/` | `mods-hub.d.ts`, the hub's contract, copied from plugboard |
 | `tests/` | Tests of the hub link, run with `claude plugin test plugin` ([tests/README.md](tests/README.md)) |
 | `NOTICE-plugboard.md` | Which files hold code copied from plugboard, and its MIT licence |
-| `skills/unfold-write/` | Writer: notes into one-idea files; `scripts/build_index.py` writes the maps, `scripts/validate.py` checks the bank, `scripts/roundtrip.py` checks that each question finds its own idea |
+| `skills/unfold-write/` | Writer: notes into one-idea files; `scripts/build_index.py` writes the maps, `scripts/validate.py` checks the bank, `scripts/roundtrip.py` checks that each question finds its own idea, `scripts/copy_excerpt.py` copies excerpts that already exist as files into `references/`, word for word |
 | `skills/unfold-read/` | Reader: open the idea before acting on it; `scripts/scan.py` lists ideas without opening them; `scripts/build_search.py` and `scripts/search.py` are the word search (SQLite FTS5, BM25) over ideas and case notes; sources are reached through footnotes (decision 0022) |

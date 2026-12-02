@@ -57,8 +57,11 @@ To answer questions from a bank, use the `unfold-read` skill.
 5. Use stable lowercase file names, and never two paths that differ only by case.
 6. Do not name an idea `index.md` or `log.md`.
 7. If you plan more than 10 files, show the planned tree to the user before you write them.
+8. **Plan for speed.** Next to each idea in the plan, list the sources it cites. Mark every source excerpt that already exists as a file: you copy those with one command (step 5.6) and never type them out. A plan of more than 4 ideas is written side by side (step 3, "Side by side"). Typing every file in one long sequence made a 12-idea topic take 23 minutes, almost all of it model turns, not tool time (docs/issues/2026-12-02-writing-a-topic-is-slow.md).
 
 ### 3. Write each idea
+
+**Side by side.** The ideas of one topic do not depend on each other while they are written. When you can start helper agents (subagents) and the plan has more than 4 ideas, split the ideas across up to 4 writer helpers, each with its own list of files. Give each helper this skill, the whole plan (every planned path with its one-line description, so its links resolve), and the sources of its own ideas. Each helper writes each of its files whole, in one write, with its questions (step 4) and its links (step 5), and changes no other file: not the index files, `log.md`, `topics.yaml` or the search index. When every helper has finished, you run the coverage checks (step 3.8), then steps 4.10, 7 and 8 once, for the whole topic. Without helpers, write the files one after another, each in one write.
 
 1. Start the file with a line that is exactly `---`, and end the frontmatter with the next `---` line.
 2. Set `type` to a short descriptive name, usually `Idea`. Use `Procedure` for steps to follow. Reuse the type names that the bank already uses.
@@ -77,7 +80,7 @@ To answer questions from a bank, use the `unfold-read` skill.
    - **When the note uses another idea, give it one line plus an exact link.** Explain the other idea in one line where you use it, so the reader can go on without leaving, and link to that idea's note, which holds its details once. Do not copy the other idea's details into this note.
    - **Related:** link ideas in the bank, each with one line on how it relates. While a bank is being converted, an idea that is not in the bank yet gets a one-line definition and "(Not yet in this bank.)", so the reader needs nothing else; the validator reports each one as `U206`. A fully converted bank has none: `validate.py --complete` turns `U206` and broken links (`W115`) into errors.
    - Every question in `x-unfold-questions` must be answered by the body.
-8. **Run the coverage check.** The writer does not check its own note. After writing, give a different agent (a fresh session or subagent that did not write the note) the original note, the sources it cites, and the new note. It lists every point of the original as atomic facts, one fact per line (the method of FActScore, Min et al. 2023, https://arxiv.org/abs/2305.14251), and marks for each line where it appears in the new note (the section) or "missing". Add every missing point back, or explain in the note's log entry why it was removed. Keep the list outside the bank, beside the change (for example in the pull request), so a reviewer can see it.
+8. **Run the coverage check, side by side, and fix each note in one pass.** The writer does not check its own note. After writing, give a different agent (a fresh session or subagent that did not write the note) the original note, the sources it cites, and the new note. It lists every point of the original as atomic facts, one fact per line (the method of FActScore, Min et al. 2023, https://arxiv.org/abs/2305.14251), and marks for each line where it appears in the new note (the section) or "missing". Start one checker per note, or per small group of notes, all at the same time, not one after another. Then fix each note in one pass: read its whole list and rewrite the note once with every missing point added back, not one small edit per point. Add every missing point back, or explain in the note's log entry why it was removed. Keep the list outside the bank, beside the change (for example in the pull request), so a reviewer can see it.
 
 ### 4. Write the questions this idea answers
 
@@ -104,7 +107,7 @@ An agent that needs an idea usually does not know its name, so it searches with 
     python3 <skill-dir>/scripts/roundtrip.py <bank-root>
     ```
 
-11. Rewrite each failing question in the words of the work so that it finds its idea, or drop it. To drop every failing question at once, run `python3 <skill-dir>/scripts/roundtrip.py <bank-root> --drop`; it deletes only those lines and rebuilds the search index. Keep at least 8 questions per idea: if an idea falls below 8, write new ones and run the check again until it exits 0.
+11. Drop each failing question; do not reword it until it passes. A question bent to find its idea no longer tests whether someone in the middle of their work would find it. To drop every failing question at once, run `python3 <skill-dir>/scripts/roundtrip.py <bank-root> --drop`; it deletes only those lines and rebuilds the search index. Keep at least 8 questions per idea: if an idea falls below 8, write new questions about parts of the idea that no kept question covers, and run the check again until it exits 0.
 
 ### 5. Link ideas and write paths
 
@@ -113,6 +116,13 @@ An agent that needs an idea usually does not know its name, so it searches with 
 3. Write path fields (`resource`, `sources[].resource`, `superseded_by`) inside the bank with a leading `/`, for example `/writing-it-down/docs-rot.md`. A path field without a leading `/` resolves from the directory of its file, not from the bank root.
 4. Cite a public source by its `https://` URL, with the section anchor when the page has one, for example `https://abseil.io/resources/swe-book/html/ch01.html#scale_and_efficiency`. Cite a note that is not public by a cleaned excerpt inside the bank, for example `/references/study-notes/google-book-ch01.md` (rules 6 to 8). Percent-encode spaces, such as `my%20note.md`.
 5. Link only to ideas that exist or that you create in this run. If the note links to an idea that is not in the bank, keep its words and drop the link.
+6. **Copy excerpts that already exist; never type them out.** When an excerpt you cite already exists as a file, such as one saved during research, list each one in a small YAML plan (its `from`, `to` under `references/`, `title`, `description`, `tags` and `source`; the format is at the top of the script) and copy them all with one command:
+
+   ```bash
+   python3 <skill-dir>/scripts/copy_excerpt.py <bank-root> <plan.yaml> --by "<your actor>"
+   ```
+
+   It writes each Reference file with its header and the text word for word, and lists every line that looks like a path on someone's machine, for you to remove (rule 8; it then exits 1). Rules 7 to 9 still apply to what you copy. Write an excerpt by hand only when no file holds it yet.
 
 ### 6. Record provenance, trust, and lifecycle
 
@@ -170,7 +180,8 @@ Tell the user:
 - the ideas that you marked `draft` or `deprecated`,
 - the ideas that now need a new verification,
 - the facts that you could not source,
-- the validation result.
+- the validation result,
+- how long the run took (the UTC time of your first write and of your last check) and how many files you wrote, so a slow run is seen and can be compared with the next one.
 
 ## Update an existing bank
 
