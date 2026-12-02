@@ -92,7 +92,8 @@ instead of ideas.
 
 [plugboard](https://github.com/Dhana009/plugboard) gives Claude Code features one shared panel. With it installed,
 Unfold says hello to its hub at session start, and a bank whose search index is missing or out of date is reported
-there as a warning notice. Without plugboard, Unfold works as before; that warning is a toast
+there as a warning notice. Its two settings, search each message on or off and ideas per message, show on the panel's
+Home ([decision 0026](docs/decisions/store-and-build/0026-hook-settings-in-userconfig.md)). Without plugboard, Unfold works as before; that warning is a toast
 ([decision 0025](docs/decisions/store-and-build/0025-plug-into-plugboard.md)).
 
 ```

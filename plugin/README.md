@@ -5,8 +5,8 @@
 
 | Path | What |
 |---|---|
-| `.claude-plugin/plugin.json` | The plugin manifest |
-| `settings.json` | Values the scripts read: search lines (`search_top_n`), index file name, tokenizer, types left out of search (`search_skipped_types`), column weights, round-trip rank (`roundtrip_top_k`), root map line limit (`map_max_lines`), hook lines (`hook_top_n`) |
+| `.claude-plugin/plugin.json` | The plugin manifest, with the person's two settings (`userConfig`): `searchEachMessage` (on/off) and `ideasPerMessage` (default 5), set in `/config` or on the plugboard panel (decision 0026) |
+| `settings.json` | Values the scripts read: search lines (`search_top_n`), index file name, tokenizer, types left out of search (`search_skipped_types`), column weights, round-trip rank (`roundtrip_top_k`), root map line limit (`map_max_lines`) |
 | `hooks/` | `hooks.json` runs `search_on_prompt.py` with every message: it searches the banks listed in `.claude/unfold.json` and `~/.claude/unfold.json` and adds the best ideas to the context. It also loads `register.ts`, the link to the [plugboard](https://github.com/Dhana009/plugboard) hub: at session start it says hello and, when `bank_status.py` finds a bank whose index is missing or stale, sends one warning (a toast without the hub) (decision 0025) |
 | `types/` | `mods-hub.d.ts`, the hub's contract, copied from plugboard |
 | `tests/` | Tests of the hub link, run with `claude plugin test plugin` ([tests/README.md](tests/README.md)) |

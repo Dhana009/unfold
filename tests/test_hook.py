@@ -16,6 +16,8 @@ HOOKS_JSON = REPO / "plugin" / "hooks" / "hooks.json"
 BUILD = READ_SCRIPTS / "build_search.py"
 SETTINGS = json.loads((REPO / "plugin" / "settings.json").read_text(encoding="utf-8"))
 INDEX_NAME = SETTINGS["search_index_file"]
+OPTIONS = json.loads((REPO / "plugin" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["userConfig"]
+DEFAULT_IDEAS = OPTIONS["ideasPerMessage"]["default"]
 
 
 def make_bank(target: pathlib.Path, build: bool = True) -> pathlib.Path:
@@ -48,9 +50,12 @@ def project(tmp_path: pathlib.Path) -> pathlib.Path:
     return folder
 
 
-def run_hook(stdin: str, home: pathlib.Path) -> subprocess.CompletedProcess:
-    """Runs the hook as Claude Code does: the event JSON on stdin, under the given HOME."""
-    env = {**os.environ, "HOME": str(home)}
+def run_hook(stdin: str, home: pathlib.Path, options: dict | None = None) -> subprocess.CompletedProcess:
+    """Runs the hook as Claude Code does: the event JSON on stdin, under the given HOME, with any stored options."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("CLAUDE_PLUGIN_OPTION_")}
+    env["HOME"] = str(home)
+    for name, value in (options or {}).items():
+        env["CLAUDE_PLUGIN_OPTION_" + name.upper()] = value
     return subprocess.run([sys.executable, str(HOOK)], input=stdin, capture_output=True, text=True,
                           env=env, check=False, timeout=10)
 
@@ -124,7 +129,7 @@ def test_a_bank_listed_in_both_scopes_appears_once(home, project, tmp_path):
     write_config(home, [bank])
     lines = idea_lines(context(run_hook(event("change output users docs rules", project), home)))
     # All 4 sample ideas match; listed twice, the bank must still give each idea one line.
-    assert len(lines) == len(set(lines)) == min(SETTINGS["hook_top_n"], 4)
+    assert len(lines) == len(set(lines)) == min(DEFAULT_IDEAS, 4)
 
 
 def test_relative_bank_root_is_read_from_the_folder_that_holds_claude(home, project):
@@ -135,10 +140,10 @@ def test_relative_bank_root_is_read_from_the_folder_that_holds_claude(home, proj
     assert idea_lines(text)[0].startswith(f"{project.resolve()}/knowledge/writing-it-down/docs-rot.md | ")
 
 
-def test_lines_stop_at_hook_top_n(home, project, tmp_path):
-    """Prevents a broad message from flooding the agent's context with many ideas on every turn."""
+def many_matches(tmp_path: pathlib.Path, project: pathlib.Path) -> None:
+    """Configures two banks in project that hold more matching ideas than the default cap."""
     bank = make_bank(tmp_path / "bank", build=False)
-    for number in range(SETTINGS["hook_top_n"] + 5):
+    for number in range(DEFAULT_IDEAS + 5):
         (bank / "change-over-time" / f"extra-{number:02d}.md").write_text(
             f"---\ntype: Idea\ntitle: Extra {number}\n"
             "description: Use when testing the cap on hook results.\n---\n\nBody.\n", encoding="utf-8")
@@ -147,9 +152,37 @@ def test_lines_stop_at_hook_top_n(home, project, tmp_path):
     shutil.copytree(bank / "change-over-time", second / "more", dirs_exist_ok=True)
     assert run_script(BUILD, str(second)).returncode == 0
     write_config(project, [bank, second])
+
+
+def test_lines_stop_at_ideas_per_message(home, project, tmp_path):
+    """Prevents a broad message from flooding the agent's context with many ideas on every turn."""
+    many_matches(tmp_path, project)
     lines = idea_lines(context(run_hook(event("testing cap hook results", project), home)))
-    assert SETTINGS["hook_top_n"] == 5
-    assert len(lines) == SETTINGS["hook_top_n"]
+    assert DEFAULT_IDEAS == 5
+    assert len(lines) == DEFAULT_IDEAS
+
+
+def test_ideas_per_message_from_the_panel_sets_the_cap(home, project, tmp_path):
+    """Prevents the number set in /config or on the plugboard panel from being ignored."""
+    many_matches(tmp_path, project)
+    lines = idea_lines(context(run_hook(event("testing cap hook results", project), home, {"ideasPerMessage": "2"})))
+    assert len(lines) == 2
+
+
+def test_search_each_message_off_prints_nothing(home, project, tmp_path):
+    """Prevents ideas being added after the person turned the search off."""
+    write_config(project, [make_bank(tmp_path / "bank")])
+    result = run_hook(event("change output users docs rules", project), home, {"searchEachMessage": "false"})
+    assert result.returncode == 0
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize("options", [{"searchEachMessage": "maybe"}, {"ideasPerMessage": "0"}, {"ideasPerMessage": "lots"}])
+def test_unreadable_option_values_fall_back_to_the_defaults(home, project, tmp_path, options):
+    """Prevents a bad stored value from silently turning the search off or emptying it."""
+    write_config(project, [make_bank(tmp_path / "bank")])
+    lines = idea_lines(context(run_hook(event("change output users docs rules", project), home, options)))
+    assert len(lines) == min(DEFAULT_IDEAS, 4)
 
 
 @pytest.mark.parametrize("prompt", ["zzqx nonexistentword", "", "   ", "!!! ???"])

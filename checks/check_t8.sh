@@ -10,8 +10,8 @@ HS=plugin/hooks/search_on_prompt.py
 [ -f $H ] && python3 -c "import json,sys;d=json.load(open('$H'));e=d['hooks']['UserPromptSubmit'];assert 'search_on_prompt.py' in json.dumps(e)" 2>/dev/null \
   && ok "hooks.json registers UserPromptSubmit -> search_on_prompt.py" || bad "plugin/hooks/hooks.json must register UserPromptSubmit running search_on_prompt.py"
 [ -f $HS ] && ok "exists $HS" || bad "missing $HS"
-python3 -c "import json;d=json.load(open('plugin/settings.json'));assert int(d['hook_top_n'])==5" 2>/dev/null \
-  && ok "settings: hook_top_n is 5" || bad "plugin/settings.json needs hook_top_n: 5"
+python3 -c "import json;d=json.load(open('plugin/.claude-plugin/plugin.json'));assert int(d['userConfig']['ideasPerMessage']['default'])==5" 2>/dev/null \
+  && ok "userConfig: ideasPerMessage defaults to 5 (decision 0026)" || bad "plugin/.claude-plugin/plugin.json needs userConfig.ideasPerMessage default 5"
 
 tmp=$(mktemp -d)
 cp -R samples/bank "$tmp/bank"

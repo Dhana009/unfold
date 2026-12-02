@@ -5,7 +5,7 @@ Agents left to choose skip the docs about half the time, so code starts the
 search instead (docs/decisions/finding/0015-code-starts-search.md). Claude
 Code runs this script as a UserPromptSubmit hook (hooks/hooks.json). It reads
 the hook's JSON on stdin, searches every configured bank with the prompt, and
-prints the best hook_top_n ideas (plugin/settings.json) as additional context:
+prints the best ideas as additional context:
 
     {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                             "additionalContext": "<header>\n<bank>/<idea path> | <title> | <description>\n..."}}
@@ -18,6 +18,14 @@ apply (docs/decisions/store-and-build/0006-two-scopes.md):
 
 A relative bank root is read from the folder that holds .claude/.
 
+Two settings come from the plugin's userConfig (.claude-plugin/plugin.json),
+set in /config or on the plugboard panel; Claude Code passes a stored value as
+CLAUDE_PLUGIN_OPTION_<NAME>, and the manifest's default applies otherwise
+(docs/decisions/store-and-build/0026-hook-settings-in-userconfig.md):
+
+    searchEachMessage   false turns the search off: the hook prints nothing
+    ideasPerMessage     the most idea lines added to one message
+
 The hook never blocks the prompt: it always exits 0. No banks, no matches, or
 bad input print nothing. A missing or stale index adds one short hint line.
 Staleness comes from search.py's cheap check only (the folders and log.md,
@@ -29,6 +37,7 @@ No model and no network; the search is search.py's SQLite FTS5 ranking.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 
@@ -38,8 +47,30 @@ from build_search import SetupError, load_settings  # noqa: E402  pylint: disabl
 from search import search_scored  # noqa: E402  pylint: disable=wrong-import-position
 
 CONFIG_NAME = pathlib.Path(".claude") / "unfold.json"
+MANIFEST = pathlib.Path(__file__).resolve().parents[1] / ".claude-plugin" / "plugin.json"
+OPTION_PREFIX = "CLAUDE_PLUGIN_OPTION_"
 HEADER = "Possibly relevant ideas from the Unfold bank; open the file before acting:"
 EVENT = "UserPromptSubmit"
+
+
+def option(name: str) -> bool | int:
+    """Returns one userConfig value: the one Claude Code passes, else the manifest's default.
+
+    A value that cannot be read (not true or false, not a whole number above 0)
+    counts as unset, so a bad value never turns the search off by accident.
+    """
+    default = json.loads(MANIFEST.read_text(encoding="utf-8"))["userConfig"][name]["default"]
+    raw = os.environ.get(OPTION_PREFIX + name.upper())
+    if raw is None:
+        return default
+    text = raw.strip().lower()
+    if isinstance(default, bool):
+        return {"true": True, "false": False}.get(text, default)
+    try:
+        number = int(float(text))
+    except ValueError:
+        return default
+    return number if number > 0 else default
 
 
 def config_banks(config: pathlib.Path) -> list[pathlib.Path]:
@@ -76,10 +107,9 @@ def find_banks(cwd: str | None) -> list[pathlib.Path]:
     return roots
 
 
-def search_banks(banks: list[pathlib.Path], prompt: str,
-                 settings: dict) -> tuple[list[str], list[pathlib.Path]]:
-    """Returns (the best idea lines over all banks, the banks whose index is missing or stale)."""
-    limit = int(settings["hook_top_n"])
+def search_banks(banks: list[pathlib.Path], prompt: str, settings: dict,
+                 limit: int) -> tuple[list[str], list[pathlib.Path]]:
+    """Returns (at most limit idea lines over all banks, the banks whose index is missing or stale)."""
     found = []
     needs_build = []
     for bank in banks:
@@ -103,10 +133,12 @@ def context_for(event: dict) -> str:
     cwd = event.get("cwd")
     if not isinstance(prompt, str) or not prompt.strip():
         return ""
+    if not option("searchEachMessage"):
+        return ""
     banks = find_banks(cwd if isinstance(cwd, str) else None)
     if not banks:
         return ""
-    lines, needs_build = search_banks(banks, prompt, load_settings())
+    lines, needs_build = search_banks(banks, prompt, load_settings(), int(option("ideasPerMessage")))
     parts = []
     if lines:
         parts = [HEADER, *lines]
