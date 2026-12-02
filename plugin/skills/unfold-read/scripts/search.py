@@ -77,6 +77,20 @@ def bank_changed_full(root: pathlib.Path, connection: sqlite3.Connection) -> boo
     return [tuple(row) for row in recorded] != fingerprint(root)
 
 
+def index_needs_build(root: pathlib.Path, settings: dict) -> bool:
+    """Says whether the bank's index is missing, unreadable, or stale by the cheap check."""
+    path = index_path(root, settings)
+    if not path.is_file():
+        return True
+    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        return bank_changed(root, connection)
+    except sqlite3.Error:
+        return True
+    finally:
+        connection.close()
+
+
 def rank_scored(connection: sqlite3.Connection, words: str, settings: dict,
                 limit: int) -> list[tuple[str, str, str, float]]:
     """Returns at most limit ideas as (path, title, description, score), best first.

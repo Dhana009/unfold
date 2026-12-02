@@ -15,3 +15,4 @@
 | [0021](0021-no-personal-name.md) | No personal name in the public repository |
 | [0023](0023-last-checked-is-okf-verified.md) | "Last checked" is OKF's own verification, added only by the owner |
 | [0024](0024-batches-one-check-one-fix.md) | Convert notes in batches: write, one check, one fix, done |
+| [0025](0025-plug-into-plugboard.md) | Unfold plugs into the plugboard hub, and still works without it |

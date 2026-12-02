@@ -88,9 +88,25 @@ Build each bank's search index once, and again after the bank changes:
 `python3 plugin/skills/unfold-read/scripts/build_search.py /path/to/bank`. With no index, the hook adds a one-line hint
 instead of ideas.
 
+## Works with plugboard
+
+[plugboard](https://github.com/Dhana009/plugboard) gives Claude Code features one shared panel. With it installed,
+Unfold says hello to its hub at session start, and a bank whose search index is missing or out of date is reported
+there as a warning notice. Without plugboard, Unfold works as before; that warning is a toast
+([decision 0025](docs/decisions/store-and-build/0025-plug-into-plugboard.md)).
+
+```
+/plugin marketplace add Dhana009/plugboard
+/plugin install mods-hub@plugboard
+```
+
 ## Credit
 
 Unfold is built on the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) (OKF),
 designed by Sam McVeety and Amir Hormati (Google Cloud). The skills and scripts in `plugin/` are modified copies of
 OKF's `okf-generate` and `okf-consume` skills, used under the Apache License 2.0 ([LICENSE.md](LICENSE.md)). Each
 copied file keeps its licence header and says what Unfold changed.
+
+The hub client in `plugin/hooks/register.ts`, `plugin/types/mods-hub.d.ts` and `plugin/tests/hub.ts` are copied from
+[plugboard](https://github.com/Dhana009/plugboard), built on [claude-mods](https://github.com/Plagemes/claude-mods) by
+Plagemes and contributors, under the MIT licence ([plugin/NOTICE-plugboard.md](plugin/NOTICE-plugboard.md)).

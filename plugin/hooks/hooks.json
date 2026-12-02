@@ -1,5 +1,5 @@
 {
-  "description": "Unfold: search the configured banks with every message and add the best ideas to the context",
+  "description": "Unfold: search the configured banks with every message and add the best ideas to the context; with plugboard installed, say hello to its hub and warn there when an index needs building",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -12,5 +12,8 @@
         ]
       }
     ]
-  }
+  },
+  "modules": [
+    "./register.ts"
+  ]
 }
