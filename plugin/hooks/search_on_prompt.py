@@ -194,9 +194,13 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if RANKED_FLAG in args:
         try:
-            answer = ranked_answer(json.loads(sys.stdin.read()))
-        except ValueError:
-            answer = {"lines": [], "hint": ""}
+            event = json.loads(sys.stdin.read())
+        except (OSError, ValueError):
+            # Only input that cannot be read gives the empty answer.
+            print(json.dumps({"lines": [], "hint": ""}))
+            return 0
+        try:
+            answer = ranked_answer(event)
         except Exception as error:  # pylint: disable=broad-exception-caught
             # second-nature shows its own failure line and still answers with memory.
             print(f"Unfold: {type(error).__name__}: {error}".splitlines()[0], file=sys.stderr)

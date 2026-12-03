@@ -25,15 +25,14 @@ import json
 import pathlib
 import sys
 
-from notes_folder import notes_folder
-from search_on_prompt import MANIFEST, option
-
 HOOKS_DIR = pathlib.Path(__file__).resolve().parent
 NOTE_NAME = "unfold.json"
 
 
 def note() -> dict:
     """Returns Unfold's note for this session: its version, hooks folder and the two settings in force."""
+    # Imported here, inside main's guard, so a broken message hook module never fails the session start.
+    from search_on_prompt import MANIFEST, option  # pylint: disable=import-outside-toplevel
     version = json.loads(MANIFEST.read_text(encoding="utf-8"))["version"]
     return {"plugin": "unfold", "version": version, "hooks": str(HOOKS_DIR),
             "searchEachMessage": bool(option("searchEachMessage")), "ideasPerMessage": int(option("ideasPerMessage"))}
@@ -42,6 +41,7 @@ def note() -> dict:
 def main() -> int:
     """Writes the note when the event names a session; always returns 0 and prints nothing."""
     try:
+        from notes_folder import notes_folder  # pylint: disable=import-outside-toplevel
         event = json.loads(sys.stdin.read())
         folder = notes_folder(event.get("session_id")) if isinstance(event, dict) else None
         if folder is None:
