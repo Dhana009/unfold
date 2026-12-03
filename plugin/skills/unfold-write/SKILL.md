@@ -89,7 +89,8 @@ fix the form, then run the rest.
 python3 <skill-dir>/scripts/cut_source.py count <library>/<source>... 
 ```
 
-It prints the pieces and the model reads (two readers per piece). Tell the owner the count and wait for their yes;
+It prints the pieces and the model reads: two readers per piece, the spot-check reads, the worst case with reruns and
+the reads that go to opus; the claim check is not counted. Tell the owner these numbers and wait for their yes;
 above `read_ceiling` (plugin/settings.json) the command exits 1 until you rerun it with `--confirmed` after their yes.
 `cut_source.py show <source> --piece N` prints one piece as numbered sentences, `[12] The sentence.`; the numbers are
 the same in every run.
@@ -105,7 +106,7 @@ python3 <skill-dir>/scripts/check_marks.py mark <records> <topic> <source> --rea
 ```
 
 `{}` means "nothing here". The script refuses a sentence outside the piece or a question the form lacks. Readers
-work side by side; each writes only its own marks.
+work side by side; each writes only its own marks, and the script takes the marks one at a time.
 
 ### 5. Spot-check
 
@@ -155,6 +156,9 @@ of planned paths so its links resolve.
 
 ### 9. Build, index, check
 
+Rerun the gate (step 6) first: it exit 1s when a source changed after it was read, and the numbers of a card would then
+name other sentences.
+
 ```bash
 python3 <skill-dir>/scripts/build_pages.py <bank-root> --library <library>
 python3 <skill-dir>/scripts/build_index.py <bank-root>
@@ -164,10 +168,13 @@ python3 <skill-dir>/scripts/validate.py <bank-root>
 ```
 
 `build_pages.py` copies each quote word for word into its section and footnotes it; never edit a built body by hand
-(validate.py warns U208); change `x-unfold-quotes` and rebuild. A table row is quoted as a table. When a page already
-has a built body, a rebuild stops if a quote's words changed (the source was edited, or the cut changed): it names the
-new sentence numbers when it finds the old words, or says they left the source and the quote must be re-marked. Fix
-`x-unfold-quotes`, or rebuild with `--accept` only after a person changed the quotes on purpose (decision 0032). Give each new topic folder a line in `topics.yaml`, and
+(validate.py warns U208); change `x-unfold-quotes` and rebuild. A table row is quoted as a table. Each built quote
+carries a hidden line with its file, its sentence numbers and a fingerprint of its words. A rebuild stops when a quote
+keeps its file and numbers but its words changed (the source was edited, or the cut changed): it names that quote, and
+the old words' new numbers when the source still holds them, or says they left the source and the quote must be
+re-marked. A quote with new numbers is a change made on purpose and is built as written. It never overwrites a body
+with text it did not write. Fix `x-unfold-quotes`, or rebuild with `--accept <page>` (once per page, a path inside the
+bank) only after a person corrected that page's source on purpose (decision 0032). Give each new topic folder a line in `topics.yaml`, and
 add a `## YYYY-MM-DD` entry to `log.md` (newest first, no frontmatter). Keep at least 8 questions per idea after
 `--drop`. Fix every validate error, and every warning or say why it stays.
 
@@ -180,7 +187,7 @@ and number of pages, so the next run can be compared.
 ## Pages written before v2
 
 Existing pages keep their old form (Problem, Solution… sections; references/templates.md, "Idea (v1)") and their
-`references/` excerpts; validate.py does not apply the v2 checks to them. Edit them in place by the old rules, or
+`references/` excerpts; validate.py does not apply the v2 checks to them. Edit them in place by the "Idea (v1)" form in references/templates.md, or
 rewrite one as a v2 page through steps 2–9 when its sources are in a library.
 
 ## Update an existing bank

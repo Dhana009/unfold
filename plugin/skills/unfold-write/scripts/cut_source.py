@@ -13,7 +13,8 @@ reading record.
 `show` prints {"source", "pieces": [{"n", "first", "last", "words", "text"}]}; each
 piece's text is its sentences, one per line, as "[12] The sentence.". `count`
 prints the pieces and the model reads the topic will cost (two readers per
-piece) and exits 1 when that is above `read_ceiling` in plugin/settings.json,
+piece, plus the spot-check reads; also the worst case with `max_reruns` reruns, and how many
+reads go to opus, the dearer model) and exits 1 when `reads` is above `read_ceiling` in plugin/settings.json,
 unless the owner confirmed it (--confirmed). Sources are text files (.md, .txt);
 a PDF is refused: use its extracted .txt.
 
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import re
 import sys
@@ -172,9 +174,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
     total = sum(row["pieces"] for row in rows)
-    reads = total * READERS
+    spot = min(total, max(settings["spot_min"], math.ceil(total * settings["spot_share"])))
+    reads = total * READERS + spot
+    worst = reads + settings["max_reruns"] * total * READERS
     over = reads > settings["read_ceiling"] and not args.confirmed
-    print(json.dumps({"sources": rows, "pieces": total, "reads": reads,
+    print(json.dumps({"sources": rows, "pieces": total, "reads": reads, "reader_reads": total * READERS,
+                      "spot_reads": spot, "worst_case_reads": worst, "opus_reads": total,
+                      "not_counted": "the claim check (one read per idea)",
                       "ceiling": settings["read_ceiling"], "confirmed": args.confirmed, "over_ceiling": over},
                      indent=1))
     return 1 if over else 0

@@ -42,8 +42,10 @@ def test_quotes_are_copied_word_for_word_into_fixed_sections(bank_copy, tmp_path
     assert result.returncode == 0, result.stdout + result.stderr
     body = path.read_text(encoding="utf-8").split("---\n", 2)[2]
     assert "**Claim:** Small changes get reviewed faster." in body
-    assert "## What to do\n\n> Keep each change small. Small changes are reviewed faster.[^paper]" in body
-    assert "## Limits\n\n> A limit applies to huge diffs.[^paper]" in body
+    assert "## What to do\n\n<!-- quote paper.md #2,3 words:" in body
+    assert "-->\n> Keep each change small. Small changes are reviewed faster.[^paper]" in body
+    assert "## Limits\n\n<!-- quote paper.md #4 words:" in body
+    assert "-->\n> A limit applies to huge diffs.[^paper]" in body
     assert body.index("## What to do") < body.index("## Limits")
     assert "[^paper]: A paper (2026), https://example.org/paper" in body
 
@@ -155,7 +157,7 @@ def test_accept_takes_new_text_after_a_deliberate_change(bank_copy, tmp_path):
     lib = library(tmp_path)
     run_script(BUILD, str(bank_copy), "--library", str(lib))
     (lib / "paper.md").write_text(SOURCE.replace("huge diffs", "large changes"), encoding="utf-8")
-    result = run_script(BUILD, str(bank_copy), "--library", str(lib), "--accept")
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib), "--accept", "change-over-time/small-changes.md")
     assert result.returncode == 0, result.stdout
     assert "A limit applies to large changes.[^paper]" in path.read_text(encoding="utf-8")
 
@@ -172,3 +174,33 @@ def test_table_rows_are_quoted_as_a_table(bank_copy, tmp_path):
     assert "> Results follow.\n>\n> | Round | Found |\n> | --- | --- |\n> | 2 | 23 |\n>\n> [^paper]" in body
     again = run_script(BUILD, str(bank_copy), "--library", str(lib))
     assert again.returncode == 0 and json.loads(again.stdout)["pages"] == []
+
+
+def test_an_added_quote_beside_a_shifted_one_blames_only_the_shifted_one(bank_copy, tmp_path):
+    """Prevents the guard blaming a quote added on purpose, or missing a shift, when both happen on one page."""
+    path = page(bank_copy, QUOTES)
+    lib = library(tmp_path)
+    run_script(BUILD, str(bank_copy), "--library", str(lib))
+    (lib / "paper.md").write_text("A new opening line.\n" + SOURCE, encoding="utf-8")
+    added = [{"source": "paper", "file": "paper.md", "sentences": [1], "section": "what-to-do"}] + QUOTES
+    meta_text = path.read_text(encoding="utf-8")
+    top, body = meta_text.split("\n---\n", 1)[0], meta_text.split("\n---\n", 1)[1]
+    meta = yaml.safe_load(top[4:])
+    meta["x-unfold-quotes"] = added
+    path.write_text("---\n" + yaml.safe_dump(meta, sort_keys=False) + "---\n" + body, encoding="utf-8")
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib))
+    assert result.returncode == 2
+    errors = json.loads(result.stdout)["errors"]
+    assert len(errors) == 1 and "quote 2:" in errors[0] and "now sentences 3-4" in errors[0]
+
+
+def test_new_numbers_set_on_purpose_are_built_without_a_stop(bank_copy, tmp_path):
+    """Prevents the guard blocking a person who points a quote at other sentences on purpose."""
+    path = page(bank_copy, QUOTES)
+    lib = library(tmp_path)
+    run_script(BUILD, str(bank_copy), "--library", str(lib))
+    text = path.read_text(encoding="utf-8").replace("- 2\n  - 3\n", "- 2\n", 1)
+    path.write_text(text, encoding="utf-8")
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib))
+    assert result.returncode == 0, result.stdout
+    assert "> Keep each change small.[^paper]" in path.read_text(encoding="utf-8")

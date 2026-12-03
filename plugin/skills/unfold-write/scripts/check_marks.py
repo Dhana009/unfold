@@ -14,7 +14,7 @@ It is never the library: the library's sources are only read. The form names
 the library, the topic's sources (paths inside the library), its questions
 (each vital or not) and its known items (an exact phrase each must turn up in).
 Marks of {} mean "nothing here". A mark naming a sentence outside its piece,
-or a question the form lacks, is refused.
+or a question the form lacks, is refused. Marks go in under a lock; a source edited after reading fails the gate.
 
 The gate ("How the gate is counted" in the design): a vital item is a run of
 neighbouring sentences marked for one vital question in one piece, by either
@@ -35,6 +35,9 @@ Exit codes: 0 done (gate: passed), 1 gate failed, 2 a bad form, mark or path.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
+import hashlib
 import json
 import math
 import pathlib
@@ -94,6 +97,29 @@ def save_record(records: pathlib.Path, record: dict) -> None:
     path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
+@contextlib.contextmanager
+def record_lock(records: pathlib.Path):
+    """Holds an exclusive lock while a reading record is read, changed and written."""
+    (records / "reading").mkdir(parents=True, exist_ok=True)
+    with open(records / "reading" / ".lock", "w", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield  # the lock goes with the closed file
+
+
+def fingerprint(form: dict, source: str) -> str:
+    """Returns a sha256 of the source's cut (piece size and sentences): marks are valid only for this text."""
+    try:
+        text = sentences(read_source(form["library"] / source))
+    except SourceError as error:
+        raise RecordError(str(error)) from error
+    return hashlib.sha256(json.dumps([load_settings()["piece_words"], text]).encode("utf-8")).hexdigest()
+
+
+def stale_sources(form: dict, records: pathlib.Path) -> list[str]:
+    """Returns the topic's sources whose reading record was made for other text than the source holds now."""
+    return [s for s in form["sources"] if load_record(records, s).get("fingerprint") not in (None, fingerprint(form, s))]
+
+
 def source_pieces(form: dict, source: str) -> list[dict]:
     """Returns the cut pieces of one of the topic's sources."""
     if source not in form["sources"]:
@@ -126,12 +152,17 @@ def mark(records: pathlib.Path, topic: str, source: str, reader: str, piece: int
             raise RecordError(f"{question}: sentence {outside[0]} is not in piece {piece} ({first}-{last})")
         if numbers:
             clean[question] = sorted(set(numbers))
-    record = load_record(records, source)
-    entry = record["topics"].setdefault(topic, {})
-    if reader == SPOT and piece not in entry.get("sample", []):
-        raise RecordError(f"{source}: piece {piece} is not in the spot-check sample")
-    entry.setdefault(reader, {})[str(piece)] = clean
-    save_record(records, record)
+    now = fingerprint(form, source)
+    with record_lock(records):  # readers a and b mark side by side: one read-change-write at a time
+        record = load_record(records, source)
+        if record.get("fingerprint", now) != now:
+            raise RecordError(f"{source}: changed after reading; delete {record_path(records, source)}, read again")
+        record["fingerprint"] = now
+        entry = record["topics"].setdefault(topic, {})
+        if reader == SPOT and piece not in entry.get("sample", []):
+            raise RecordError(f"{source}: piece {piece} is not in the spot-check sample")
+        entry.setdefault(reader, {})[str(piece)] = clean
+        save_record(records, record)
     return clean
 
 
@@ -188,10 +219,11 @@ def sample(records: pathlib.Path, topic: str) -> list[tuple[str, int]]:
 def unread_pieces(form: dict, records: pathlib.Path, topic: str, readers: tuple[str, ...]) -> list[tuple[str, int]]:
     """Returns (source, piece) for every piece some of the given readers have not marked."""
     missing = []
+    stale = stale_sources(form, records)  # marks made for other text count as no marks
     for source in form["sources"]:
         entry = load_record(records, source)["topics"].get(topic, {})
         for piece in source_pieces(form, source):
-            if any(str(piece["n"]) not in entry.get(r, {}) for r in readers):
+            if source in stale or any(str(piece["n"]) not in entry.get(r, {}) for r in readers):
                 missing.append((source, piece["n"]))
     return missing
 
@@ -252,7 +284,7 @@ def gate(records: pathlib.Path, topic: str) -> dict:
     overlap_estimate = None
     if both:
         overlap_estimate = max(0, math.ceil(per_reader["a"] * per_reader["b"] / both) - found)
-    reasons = []
+    reasons = [f"{s}: source changed after reading; delete its reading record, read again" for s in stale_sources(form, records)]
     if unread:
         reasons.append(f"{len(unread)} piece(s) not read by both readers")
     if not sampled:

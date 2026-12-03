@@ -567,6 +567,8 @@ class Checker:
         if marker is None:
             self.warn(path, 1, "U208", "a v2 page body is built by build_pages.py: run it (no build marker found)")
             return
+        if any(line.strip() for line in lines[:marker]):
+            self.warn(path, 1, "U208", "text sits above the build marker; build_pages.py would remove it: change x-unfold-quotes instead")
         rest = "\n".join(lines[marker + 1:]).strip() + "\n"
         if hashlib.sha256(rest.encode("utf-8")).hexdigest() != BUILT_MARKER_RE.match(lines[marker].strip()).group(1):
             self.warn(path, 1, "U208", "the body was changed after build_pages.py built it: change x-unfold-quotes and rebuild instead")

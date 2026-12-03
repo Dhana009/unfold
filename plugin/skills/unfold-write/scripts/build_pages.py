@@ -23,12 +23,14 @@ without the library. The top block is kept byte for byte. Running it twice
 gives the same files.
 
 A quote's numbers name sentences of the source as cut_source.py cuts it today, so an
-edited source (or a change to the cut) can shift them. When a page already has a
-built body, each quote's new text must match the text on the page; if it does not,
-the build stops for that page and looks for the old text in the source: found, it
-names the new numbers to put in x-unfold-quotes; not found, the quoted text has
-left the source and the reading must be redone. --accept takes the new text, after a
-person changed the quotes on purpose. Rows of a table quote stay one row per line.
+edited source (or a change to the cut) can shift them. Each quote is written after
+a hidden line with its file, its sentence numbers and a fingerprint of its words. On a
+rebuild, a quote with the same file and numbers but other words stops the build for that
+page: the source changed under it. The error names that quote, and the old words' new
+numbers when the source still holds them. A quote with new numbers was changed on purpose
+and is built as written. A body with text the script did not write (no marker,
+or a sha256 that differs) is never overwritten. --accept <page> (once per page) takes the new text of
+that page only, after a person changed its quotes on purpose or kept a hand edit elsewhere. Rows of a table quote stay one row per line.
 
 With --check nothing is written; it lists each page whose body differs from
 what it would build. Exit codes: 0 done (or all up to date), 1 --check found
@@ -57,6 +59,9 @@ RESERVED = ("index.md", "log.md")
 LEADING_MARKS = re.compile(r"^(?:>\s*|[-*+]\s+|\d+[.)]\s+)+")
 # A table's divider row (|---|:--:|); added when a quote takes a header row without it, and ignored when quotes are compared.
 DIVIDER = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
+# The hidden line before each quote: its file, its sentence numbers and a fingerprint of its words (decision 0032).
+PRINT = "<!-- quote {} #{} words:{} -->"
+PRINT_PATTERN = re.compile(r"^<!-- quote (.+) #([0-9,]+) words:([0-9a-f]{12}) -->$")
 FOOTNOTE = re.compile(r"\[\^[^\]]+\]")
 
 
@@ -137,30 +142,31 @@ def block(lines: list[str], source: str) -> str:
     return "\n".join(f"> {line}" if line else ">" for line in lines)
 
 
-def old_quotes(body: str) -> dict[str, list[str]] | None:
-    """Returns the quote blocks of a built body by section heading, or None when the page has no built body."""
+def words_print(words: str) -> str:
+    """Returns the short fingerprint of a quote's words (the first 12 hex digits of their sha256)."""
+    return hashlib.sha256(words.encode("utf-8")).hexdigest()[:12]
+
+
+def old_prints(body: str) -> dict[tuple[str, str], tuple[str, str]] | None:
+    """Returns the fingerprints of a built body's quotes, {(file, numbers): (fingerprint, words)}.
+
+    None when the page has no built body (a first build); {} for a body built before fingerprints.
+    """
     lines = body.strip().splitlines()
     if not lines or not MARKER_PATTERN.match(lines[0]):
         return None
-    found: dict[str, list[str]] = {}
-    for part in body.split("\n## ")[1:]:
-        heading, _, text = part.partition("\n")
-        found[heading.strip()] = [chunk for chunk in re.split(r"\n\s*\n", text.strip()) if chunk.startswith(">")]
-    return found
-
-
-def relocate(path: pathlib.Path, words: str) -> str | None:
-    """Returns "first-last" where the source now holds these words as one run of sentences, or None."""
-    cleaned = [clean(s) for s in sentences(read_source(path))]
-    for first in range(len(cleaned)):
-        joined = ""
-        for last in range(first, len(cleaned)):
-            joined = plain(f"{joined} {cleaned[last]}")
-            if joined == words:
-                return f"{first + 1}-{last + 1}"
-            if len(joined) > len(words):
+    found: dict[tuple[str, str], tuple[str, str]] = {}
+    for index, line in enumerate(lines):
+        match = PRINT_PATTERN.match(line)
+        if not match:
+            continue
+        quote_lines = []
+        for following in lines[index + 1:]:
+            if not following.startswith(">"):
                 break
-    return None
+            quote_lines.append(following)
+        found[(match.group(1), match.group(2))] = (match.group(3), plain("\n".join(quote_lines)))
+    return found
 
 
 def body_hash(rest: str) -> str:
@@ -173,16 +179,18 @@ def section_title(name: str) -> str:
     return name.replace("-", " ").capitalize()
 
 
-def build_body(meta: dict, library: pathlib.Path, sections: list[str], old: dict[str, list[str]] | None = None) -> str:
+def build_body(meta: dict, library: pathlib.Path, sections: list[str],
+               old: dict[tuple[str, str], tuple[str, str]] | None = None) -> str:
     """Returns the body a v2 page should have; raises BuildError for a bad quote or one whose source changed.
 
-    old is the page's current quote blocks by section (old_quotes); when given and the quotes per section are as
-    many as before, each quote's words must match its old block.
+    Each quote is written after a hidden line naming its file, its sentence numbers and a fingerprint of its words.
+    old is the page's current fingerprints (old_prints); when given, a quote with the same file and numbers as
+    before but other words stops the build (check_unchanged).
     """
     sources = {s.get("id"): s for s in meta.get("sources") or [] if isinstance(s, dict)}
     by_section: dict[str, list[str]] = {name: [] for name in sections}
     used: list[str] = []
-    quoted: list[tuple[int, str, pathlib.Path, str]] = []
+    quoted: list[tuple[int, str, str, pathlib.Path, str]] = []
     for number, quote in enumerate(meta["x-unfold-quotes"], start=1):
         if not isinstance(quote, dict):
             raise BuildError(f"quote {number} is not a mapping")
@@ -194,16 +202,19 @@ def build_body(meta: dict, library: pathlib.Path, sections: list[str], old: dict
             raise BuildError(f"quote {number}: section {section!r} is not one of {names}")
         if not quote.get("file"):
             raise BuildError(f"quote {number}: no file")
+        numbers = numbers_of(quote.get("sentences"))
         try:
-            cleaned = [clean(s) for s in sentence_text(library / str(quote["file"]), numbers_of(quote.get("sentences")))]
+            cleaned = [clean(s) for s in sentence_text(library / str(quote["file"]), numbers)]
         except SourceError as error:
             raise BuildError(f"quote {number}: {error}") from error
-        by_section[section].append(block(render(cleaned), source))
-        quoted.append((number, section, library / str(quote["file"]), plain(" ".join(cleaned))))
+        words = plain(" ".join(cleaned))
+        key = ",".join(str(n) for n in numbers)
+        by_section[section].append(PRINT.format(quote["file"], key, words_print(words)) + "\n" + block(render(cleaned), source))
+        quoted.append((number, str(quote["file"]), key, library / str(quote["file"]), words))
         if source not in used:
             used.append(source)
-    if old is not None:
-        check_unchanged(quoted, old, sections)
+    if old:
+        check_unchanged(quoted, old)
     parts = []
     claim = str(meta.get("x-unfold-claim") or "").strip()
     if claim:
@@ -222,26 +233,41 @@ def build_body(meta: dict, library: pathlib.Path, sections: list[str], old: dict
     return "\n" + MARKER.format(body_hash(rest)) + rest
 
 
-def check_unchanged(quoted: list[tuple[int, str, pathlib.Path, str]], old: dict[str, list[str]],
-                    sections: list[str]) -> None:
-    """Raises BuildError when a quote's words differ from its block on the page, naming new numbers when found."""
-    for name in sections:
-        mine = [q for q in quoted if q[1] == name]
-        before = old.get(section_title(name), [])
-        if len(mine) != len(before):
-            return  # the quotes themselves were changed: a new card, built as written
-    for name in sections:
-        before = old.get(section_title(name), [])
-        for (number, _, path, words), old_block in zip([q for q in quoted if q[1] == name], before):
-            was = plain(old_block)
-            if words == was:
-                continue
-            moved = relocate(path, was)
-            if moved:
-                raise BuildError(f"quote {number}: the source changed; the quoted text is now sentences {moved}: "
-                                 f"set them in x-unfold-quotes (or rebuild with --accept to take the new text)")
-            raise BuildError(f"quote {number}: the source changed and the quoted text is no longer in it as one run; "
-                             f"read it again and re-mark the quote (or rebuild with --accept)")
+def relocate(path: pathlib.Path, words: str) -> str | None:
+    """Returns "first-last" where the source now holds these words as one run of sentences, or None."""
+    try:
+        cleaned = [clean(s) for s in sentences(read_source(path))]
+    except SourceError:
+        return None
+    for first in range(len(cleaned)):
+        joined = ""
+        for last in range(first, len(cleaned)):
+            joined = plain(f"{joined} {cleaned[last]}")
+            if joined == words:
+                return f"{first + 1}-{last + 1}"
+            if len(joined) > len(words):
+                break
+    return None
+
+
+def check_unchanged(quoted: list[tuple[int, str, str, pathlib.Path, str]],
+                    old: dict[tuple[str, str], tuple[str, str]]) -> None:
+    """Raises BuildError for a quote whose file and numbers are as before but whose words changed.
+
+    The same file and numbers with other words can only mean the source (or its cut) changed under that quote, so
+    the error names it, and the old words' new numbers when the source still holds them. A quote with new numbers
+    was changed on purpose and is built as written; a quote no longer listed is simply gone.
+    """
+    for number, file, key, path, words in quoted:
+        before = old.get((file, key))
+        if before is None or before[0] == words_print(words):
+            continue
+        moved = relocate(path, before[1])
+        if moved:
+            raise BuildError(f"quote {number}: the source changed under sentences {key}; the quoted text is now "
+                             f"sentences {moved}: set them in x-unfold-quotes (or rebuild with --accept <page>)")
+        raise BuildError(f"quote {number}: the source changed under sentences {key} and the quoted text is no longer "
+                         f"in it as one run; read it again and re-mark the quote (or rebuild with --accept <page>)")
 
 
 def pages(bank: pathlib.Path) -> list[pathlib.Path]:
@@ -256,15 +282,34 @@ def pages(bank: pathlib.Path) -> list[pathlib.Path]:
     return found
 
 
-def run(bank: pathlib.Path, library: pathlib.Path, check: bool, accept: bool = False) -> tuple[list[str], list[str]]:
-    """Builds (or checks) every v2 page; returns (pages changed or out of date, errors)."""
+def hand_edited(body: str) -> bool:
+    """True when a body has text that build_pages.py did not write: no marker first, or a marker whose sha256 differs."""
+    lines = body.strip().splitlines()
+    if not lines:
+        return False
+    match = MARKER_PATTERN.match(lines[0])
+    return not match or match.group(1) != body_hash("\n".join(lines[1:]))
+
+
+def run(bank: pathlib.Path, library: pathlib.Path, check: bool,
+        accept: tuple[str, ...] | list[str] = ()) -> tuple[list[str], list[str]]:
+    """Builds (or checks) every v2 page; returns (pages changed or out of date, errors).
+
+    accept names pages (paths inside the bank) whose changed quotes or hand-edited body may be replaced.
+    """
     sections = load_settings()["body_sections"]
     planned, errors = [], []
+    accepted = {str(pathlib.PurePath(a)) for a in accept}
     for path in pages(bank):
         text = path.read_text(encoding="utf-8")
         top, meta, body = split_page(text)
+        page = str(path.relative_to(bank))
+        if page not in accepted and hand_edited(body):
+            errors.append(f"{page}: the body has text build_pages.py did not write; keep it elsewhere, "
+                          f"then rebuild with --accept {page}")
+            continue
         try:
-            new_body = build_body(meta, library, sections, None if accept else old_quotes(body))
+            new_body = build_body(meta, library, sections, None if page in accepted else old_prints(body))
         except BuildError as error:
             errors.append(f"{path.relative_to(bank)}: {error}")
             continue
@@ -283,7 +328,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("bank", type=pathlib.Path)
     parser.add_argument("--library", type=pathlib.Path, required=True)
     parser.add_argument("--check", action="store_true", help="write nothing; list pages to rebuild")
-    parser.add_argument("--accept", action="store_true", help="take new quote text after a deliberate change of quotes")
+    parser.add_argument("--accept", action="append", default=[], metavar="PAGE",
+                        help="a page (path inside the bank) whose new quote text or hand-edited body may be replaced; repeat per page")
     args = parser.parse_args(argv)
     changed, errors = run(args.bank, args.library, args.check, args.accept)
     print(json.dumps({"pages": changed, "errors": errors, "check": args.check}, indent=1))

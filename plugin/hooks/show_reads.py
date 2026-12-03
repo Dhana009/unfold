@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import shlex
 import sys
 
@@ -91,9 +92,14 @@ def bash_read_line(command: object, cwd: object) -> str:
         words = shlex.split(command, comments=False)
     except ValueError:
         return ""
-    if not any(pathlib.PurePath(w).name in READERS for w in words):
+    # Only a plain command (cat, head…) counts: no pipe, redirect, list or substitution, no -i, no glob.
+    if not words or pathlib.PurePath(words[0]).name not in READERS or re.search(r"[|;&<>`$]|\n", command):
         return ""
-    found = [line[len("Unfold · read: "):] for line in (read_line(w, cwd) for w in words if w.endswith(".md")) if line]
+    if words[0] == "sed" and any(w.startswith("-") and not w.startswith("--") and "i" in w for w in words[1:]):
+        return ""  # sed -i edits the page, it does not read it
+    base = pathlib.Path(cwd) if isinstance(cwd, str) else pathlib.Path()
+    files = [w for w in words[1:] if w.endswith(".md") and (base / pathlib.Path(w).expanduser()).is_file()]
+    found = [line[len("Unfold · read: "):] for line in (read_line(w, cwd) for w in files) if line]
     return "Unfold · read: " + "; ".join(found) if found else ""
 
 

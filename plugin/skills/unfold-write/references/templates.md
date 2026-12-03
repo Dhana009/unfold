@@ -2,7 +2,7 @@
 
 <!-- From the Open Knowledge Format skills by Google, Apache-2.0. Modified for Unfold, 2026-11-30: cut the asset and database templates; added x-unfold-questions; the idea template follows Unfold (description starts "Use when"; the body in the pattern form of decision 0020, refined: full self-contained sections, no summarizing; sources are public https URLs or files under /references/, decision 0019; split by idea: one line plus an exact link for another idea, a Case template for shared worked examples); index files are built by scripts/build_index.py. -->
 
-Copy a template, replace each `<placeholder>`, and delete each line that you cannot fill from a source. The templates follow the v0.3 examples: timestamps and actors are quoted, path fields in the bank start with `/`, every source is a public `https://` URL or a file inside the bank under `/references/` (never a path on anyone's machine), and links in the body are relative to the file. `x-unfold-questions` holds the questions the idea answers; write them by [questions.md](questions.md) and the examples in [question-examples.md](question-examples.md).
+Copy a template, replace each `<placeholder>`, and delete each line that you cannot fill from a source. The templates follow the v0.3 examples: timestamps and actors are quoted, path fields in the bank start with `/`, every source is a public `https://` URL, a file inside the bank under `/references/`, or `library:<path inside the library>` for a private source (never a path on anyone's machine), and links in the body are relative to the file. `x-unfold-questions` holds the questions the idea answers; write them by [questions.md](questions.md) and the examples in [question-examples.md](question-examples.md).
 
 Do not write the root index or a directory index by hand: `scripts/build_index.py` writes them in the shapes below. Write only the root frontmatter.
 
@@ -61,8 +61,8 @@ heading, then `## Problem`, `## Solution`, `## Why it works`, `## Other options 
 reason and quote of the source note and of the sources it cites that the idea needs; a section may be long. Each
 section is self-contained: it can be read alone and still makes sense, so say what a thing is where you use it. When the
 note uses another idea, explain it in one line where it is used and link to that idea's note; the details live there
-once. Every stored question is answered somewhere in the body. After writing, a different agent runs the coverage check (step 3.8
-of [../SKILL.md](../SKILL.md)).
+once. Every stored question is answered somewhere in the body. No check script covers v1 pages: after editing one, have a
+different agent read the page against its stored questions and list any left unanswered.
 
 ````markdown
 ---
