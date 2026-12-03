@@ -57,7 +57,10 @@ OKF reserves keys that start with `x-` for a producer's own fields (section 4.1)
 
 | Field | Status | Value |
 |---|---|---|
-| `x-unfold-questions` | Unfold: written for every idea | A YAML list of about 10 questions (8-12) that the idea answers, each a quoted string ending with `?`. They are written by someone in the middle of a task who needs the idea but does not know its name, and mix six kinds: the name, a task, a problem, a doubt or decision, other people's words, a comparison. At least 6 use none of the title's words. See step 4 of [../SKILL.md](../SKILL.md) and [question-examples.md](question-examples.md). |
+| `x-unfold-questions` | Unfold: written for every idea | A YAML list of about 10 questions (8-12) that the idea answers, each a quoted string ending with `?`. They are written by someone in the middle of a task who needs the idea but does not know its name, and mix six kinds: the name, a task, a problem, a doubt or decision, other people's words, a comparison. At least 6 use none of the title's words. See [questions.md](questions.md) and [question-examples.md](question-examples.md). |
+| `x-unfold-claim` | Unfold v2: written for every v2 idea | The idea's claim in 1–2 lines, the model's own words, no stronger than its quotes; checked by a fresh agent (step 8 of [../SKILL.md](../SKILL.md)). `build_pages.py` shows it at the top of the body. |
+| `sources[].resource` as `library:<path>` | Unfold v2 | A private source in the owner's library (decision 0031), for example `library:reviewing-agent-work/why-review-rounds-never-end.md`; its quoted sentences are on the page. validate.py does not resolve it. |
+| `x-unfold-quotes` | Unfold v2: marks a page as v2 | A list of quotes; each is a mapping of `source` (a `sources[].id`), `file` (a path inside the library), `sentences` (a list of numbers or `"first-last"`, numbered by `cut_source.py`) and `section` (`what-to-do`, `evidence`, `examples`, `limits` or `disagreements`). `build_pages.py` writes the body from it; validate.py checks it (U207) and the built body (U208). |
 
 ## Lifecycle (sections 5.4 and 5.5)
 

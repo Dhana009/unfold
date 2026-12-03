@@ -1,6 +1,6 @@
 # Example questions
 
-<!-- Unfold, 2026-11-30. Fixed examples for step 4 of the writer skill ("Write the questions this idea answers"). After Promptagator (Dai et al., ICLR 2023), which steers its question writer with 8 examples. Do not change them for each run; a change is a new version of this file. -->
+<!-- Unfold, 2026-11-30. Fixed examples for the writer skill's questions (references/questions.md, "Write the questions an idea answers"). After Promptagator (Dai et al., ICLR 2023), which steers its question writer with 8 examples. Do not change them for each run; a change is a new version of this file. -->
 
 Read these before you write the questions for an idea. They come from three ideas in the author's knowledge map that are not in the sample bank. Each question is labelled with its kind. Each is written by someone in the middle of a task who needs the idea but does not know its name. In each idea, at least 6 questions use none of the title's words.
 

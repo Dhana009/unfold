@@ -1,0 +1,21 @@
+# The form for one topic (step 2 of the unfold-write skill). Copy it to <records>/forms/<topic>.yaml.
+# The questions decide what readers keep; the owner approves this file before any reading.
+topic: reviewing-work                  # the bank topic folder this form fills
+library: /path/to/library              # the folder of sources; absolute, or relative to the records folder
+sources:                               # paths inside the library, text files (.md, .txt)
+  - reviewing-agent-work/why-review-rounds-never-end.md
+  - reviewing-agent-work/sources/papers/huang-2023-llms-cannot-self-correct.txt
+questions:                             # what the knowledge is for; vital: must be found (the 90% gate counts these)
+  - id: q1
+    text: "When should a review loop stop, and what happens at the stop?"
+    vital: true
+  - id: q2
+    text: "What makes a reviewer's finding trustworthy before anyone acts on it?"
+    vital: true
+  - id: q3
+    text: "What do reviews cost in time or tokens?"
+    vital: false                       # good to have; counted, never gating
+known_items:                           # 3-5 things the owner knows must turn up; phrase = exact words in that source
+  - id: k1
+    source: reviewing-agent-work/why-review-rounds-never-end.md
+    phrase: "three rounds"

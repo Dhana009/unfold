@@ -2,7 +2,9 @@
   "search_top_n": 10,
   "search_index_file": ".unfold-search.sqlite",
   "search_tokenizer": "porter unicode61",
-  "search_skipped_types": ["Reference"],
+  "search_skipped_types": [
+    "Reference"
+  ],
   "search_weights": {
     "title": 4,
     "questions": 2,
@@ -10,5 +12,18 @@
     "tags": 1
   },
   "roundtrip_top_k": 10,
-  "map_max_lines": 100
+  "map_max_lines": 100,
+  "piece_words": 1000,
+  "read_ceiling": 400,
+  "spot_share": 0.1,
+  "spot_min": 20,
+  "found_rate_target": 0.9,
+  "max_reruns": 2,
+  "body_sections": [
+    "what-to-do",
+    "evidence",
+    "examples",
+    "limits",
+    "disagreements"
+  ]
 }

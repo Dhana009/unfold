@@ -17,3 +17,9 @@
 | [0024](0024-batches-one-check-one-fix.md) | Convert notes in batches: write, one check, one fix, done |
 | [0025](0025-plug-into-plugboard.md) | Unfold plugs into the plugboard hub, and still works without it |
 | [0026](0026-hook-settings-in-userconfig.md) | The search hook's two settings live in the plugin's userConfig |
+| [0027](0027-select-instead-of-rewrite.md) | The model selects sentences; code copies them; the model never retypes knowledge (supersedes 0020 for new topics) |
+| [0028](0028-90-percent-target-four-guards.md) | A topic is built only when the spot-check finds at least 90% of its vital items, behind four guards |
+| [0029](0029-library-bank-reading-record.md) | Library, bank and reading record: convert on demand, with the cost confirmed first |
+| [0031](0031-library-links-for-private-sources.md) | A private source is cited as library:<path> |
+| [0032](0032-rebuild-stops-when-a-source-changed.md) | A rebuild stops when a quoted source changed, and names the new sentence numbers |
+| [0030](0030-show-what-unfold-read.md) | "Show what Unfold read": a status line in the chat, shown by code, on by default |

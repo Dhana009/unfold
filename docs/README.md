@@ -11,5 +11,5 @@
 | [searches.md](searches.md) | Every search behind the research and the decisions (S987–S1031), with public links |
 | [plan.md](plan.md) | The phases, each with "done means" |
 | [study.md](study.md) | Each part of the official OKF skills: keep, cut or change |
-| [design.md](design.md) | The whole flow on one picture, one idea file, the map, the rule check |
+| [design/](design/README.md) | The designs: the whole flow and the reading side ([design.md](design/design.md)), the writing side since v2 ([design-v2.md](design/design-v2.md)) |
 | [review.md](review.md) | Each fresh review of the design, and what we checked afterwards |

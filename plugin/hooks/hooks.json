@@ -1,5 +1,5 @@
 {
-  "description": "Unfold: leave a session note at session start so second-nature can find Unfold's search; search the configured banks with every message and add the best ideas to the context, staying quiet when second-nature is on (it merges both); with plugboard installed, say hello to its hub and warn there when an index needs building",
+  "description": "Unfold: leave a session note at session start so second-nature can find Unfold's search; search the configured banks with every message and add the best ideas to the context, staying quiet when second-nature is on (it merges both); with plugboard installed, say hello to its hub and warn there when an index needs building; show the person a status line when the agent opens a bank page or searches a bank (showReads)",
   "hooks": {
     "SessionStart": [
       {
@@ -18,6 +18,18 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/search_on_prompt.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/show_reads.py\"",
             "timeout": 5
           }
         ]

@@ -143,7 +143,7 @@ def test_session_start_writes_the_note_with_its_settings(home, temp, project):
     assert (result.stdout, result.stderr) == ("", "")
     note = json.loads((note_folder(temp) / "unfold.json").read_text(encoding="utf-8"))
     assert note == {"plugin": "unfold", "version": manifest_version(), "hooks": str(HOOKS_DIR),
-                    "searchEachMessage": True, "ideasPerMessage": DEFAULT_IDEAS}
+                    "searchEachMessage": True, "ideasPerMessage": DEFAULT_IDEAS, "showReads": True}
     assert pathlib.Path(note["hooks"]).is_absolute()
     assert (pathlib.Path(note["hooks"]) / "search_on_prompt.py").is_file()
 
@@ -154,12 +154,13 @@ def test_session_note_records_the_plugin_options(home, temp, project):
     Guards: second-nature asking Unfold after the person turned Unfold's search off, or asking for the wrong number
     of ideas.
     """
-    options = {"searchEachMessage": "false", "ideasPerMessage": "3"}
+    options = {"searchEachMessage": "false", "ideasPerMessage": "3", "showReads": "false"}
     result = run(SESSION_NOTE, start_event(project), hook_env(home, temp, options))
     assert result.returncode == 0
     note = json.loads((note_folder(temp) / "unfold.json").read_text(encoding="utf-8"))
     assert note["searchEachMessage"] is False
     assert note["ideasPerMessage"] == 3
+    assert note["showReads"] is False
 
 
 def test_session_note_falls_back_to_python_temp_folder(home, project, tmp_path):
@@ -329,14 +330,15 @@ def test_hooks_json_registers_the_session_note_at_session_start():
     assert SESSION_NOTE.is_file()
 
 
-def test_version_is_0_3_0():
-    """Puts 0.3.0 in the plugin manifest and in the marketplace entry.
+def test_version_is_0_4_0():
+    """Puts 0.4.0 in the plugin manifest and in the marketplace entry.
 
-    Guards: an install that keeps the old Unfold (no note, no --ranked) because the version did not go up.
+    Guards: an install that keeps the old Unfold (no v2 writing side, no showReads in the note) because the version
+    did not go up, or the two version fields disagreeing.
     """
-    assert manifest_version() == "0.3.0"
+    assert manifest_version() == "0.4.0"
     market = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
-    assert [p["version"] for p in market["plugins"] if p["name"] == "unfold"] == ["0.3.0"]
+    assert [p["version"] for p in market["plugins"] if p["name"] == "unfold"] == ["0.4.0"]
 
 
 # Failures reported, never swallowed, and never shown at session start (review round 1).

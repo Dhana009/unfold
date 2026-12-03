@@ -45,6 +45,7 @@ import argparse
 import concurrent.futures
 import dataclasses
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -76,6 +77,9 @@ FLAGS = (
     "--allowedTools", "Read,Grep,Glob,Bash(python3:*),Skill",
 )
 SESSION_TIMEOUT = 900
+# The owner's own banks (~/.claude/unfold.json) must not reach a trial session: the hook reads this and leaves the
+# system scope out (v2.4 pilot, 2026-12-03: without it, sessions opened pages of the owner's real bank).
+ISOLATED = {**os.environ, "UNFOLD_SYSTEM_CONFIG": ""}
 CLAUDE_MD = "This is the knowledge bank's map, {index}. Its text follows.\n\n{text}"
 NOT_COVERED = re.compile(
     r"(does ?n[o']t cover|not covered|doesn.t (have|contain)|does not (have|contain)|no (relevant |matching )?"
@@ -196,7 +200,7 @@ def run_one(paths: Paths, setup: str, task: dict) -> str:
     with out.open("w", encoding="utf-8") as handle:
         try:
             subprocess.run(command, cwd=folder, stdout=handle, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                           timeout=SESSION_TIMEOUT, check=False)
+                           timeout=SESSION_TIMEOUT, check=False, env=ISOLATED)
         except subprocess.TimeoutExpired:
             return f"{setup}/{task['id']}: timed out after {SESSION_TIMEOUT} s"
     return f"{setup}/{task['id']}: {'done' if finished(out) else 'no result event'}"
@@ -256,7 +260,7 @@ def hook_lines(setup: str, task: dict) -> list[str] | None:
         return None
     event = json.dumps({"prompt": task["prompt"], "cwd": str(folder), "hook_event_name": "UserPromptSubmit"})
     done = subprocess.run([sys.executable, str(PLUGIN / "hooks" / "search_on_prompt.py")], input=event,
-                          capture_output=True, text=True, check=False)
+                          capture_output=True, text=True, check=False, env=ISOLATED)
     if not done.stdout.strip():
         return []
     context = json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
@@ -388,7 +392,8 @@ def markdown(rows: list[dict], summary: dict, bank_name: str) -> str:
         "## How it ran",
         "",
         "- Each session: `claude -p` in its own folder under /private/tmp/unfold-agent-test/sessions, max 15 turns,",
-        "  tools Read, Grep, Glob, Bash and Skill, Bash allowed only for `python3`; anything else is denied.",
+        "  tools Read, Grep, Glob, Bash and Skill; Bash is pre-approved for any command starting with `python3`, which can",
+        "  run any code (`python3 -c`), so the sessions are not locked down: they run in a throwaway folder.",
         "- User settings are left out (`--setting-sources project,local`, no MCP servers) in both setups, so the owner's",
         "  global hooks and rules do not add noise; Orca's own plugins still load in both.",
         "- The map reaches the agent as text in CLAUDE.md: Claude Code skips an @ import from outside the folder",

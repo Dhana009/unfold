@@ -1,6 +1,6 @@
 {
   "name": "unfold",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Write a knowledge bank of one-idea files with a map that agents read first, and answer from it with sources and trust. Modified from the Open Knowledge Format (OKF) skills by Google (Apache-2.0).",
   "author": {
     "name": "Unfold authors"
@@ -26,6 +26,12 @@
       "title": "Ideas per message",
       "description": "How many idea lines the search adds to each message, at most.",
       "default": 5
+    },
+    "showReads": {
+      "type": "boolean",
+      "title": "Show what Unfold read",
+      "description": "Show a status line in the chat each time Unfold adds ideas, a bank page is opened or the bank is searched.",
+      "default": true
     }
   }
 }
