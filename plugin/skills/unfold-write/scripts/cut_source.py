@@ -31,9 +31,13 @@ import sys
 
 SETTINGS = pathlib.Path(__file__).resolve().parents[3] / "settings.json"
 TEXT_SUFFIXES = (".md", ".txt", ".markdown")
-SENTENCE_END = re.compile(r"(?<=[.!?])[\"')\]]*\s+(?=[\"'(\[]*[A-Z0-9])")
+# The closing marks after . ! or ? (up to two, such as ." or .") stay with their sentence: a quote is copied word for word.
+SENTENCE_END = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"')\]])|(?<=[.!?][\"')\]]{2}))\s+(?=[\"'(\[]*[A-Z0-9])")
 READERS = 2
 LIST_NUMBER = re.compile(r"^(?:[>*+-]\s*)*\d+[.)]$")
+BLOCK_START = re.compile(r"^(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|\||```|~~~|<!--)")
+STANDS_ALONE = re.compile(r"^(?:#{1,6}\s|\||<!--)")
+FENCE = re.compile(r"^(?:```|~~~)")
 
 
 class SourceError(Exception):
@@ -56,17 +60,50 @@ def read_source(path: pathlib.Path) -> str:
         raise SourceError(f"{path}: {error.strerror}") from error
 
 
-def sentences(text: str) -> list[str]:
-    """Splits text into sentences: each non-empty line is split after . ! or ? followed by a capital or digit.
+def logical_lines(text: str) -> list[str]:
+    """Joins hard-wrapped lines back into the paragraph, list item or quote they belong to.
 
-    Lines are never joined, so a heading, a list item or a table row stays one
-    sentence of its own, and the split depends only on the text.
+    A source wrapped at a fixed width would otherwise cut one sentence into line-sized
+    fragments, and a quote of a fragment reads as half a sentence (v2 pilot, 2026-12-03).
+    A blank line, a heading, a list item, a table row, a code fence or a change into or
+    out of a quote starts a new line; a heading, a table row and every line inside a
+    code fence stay alone, so the join depends only on the text.
+    """
+    result: list[str] = []
+    joinable = False
+    quoted = False
+    in_fence = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if FENCE.match(line):
+            in_fence = not in_fence
+            result.append(line)
+            joinable = False
+            continue
+        if not line or in_fence:
+            if line:
+                result.append(line)
+            joinable = False
+            continue
+        is_quote = line.startswith(">")
+        body = line.lstrip(">").strip() if is_quote else line
+        if joinable and is_quote == quoted and body and not BLOCK_START.match(body):
+            result[-1] = result[-1] + " " + body
+            continue
+        result.append(line)
+        quoted = is_quote
+        joinable = not STANDS_ALONE.match(body)
+    return result
+
+
+def sentences(text: str) -> list[str]:
+    """Splits text into sentences: each logical line is split after . ! or ? followed by a capital or digit.
+
+    Wrapped lines are first joined back (logical_lines); a heading, a list item or a
+    table row stays one sentence of its own, and the split depends only on the text.
     """
     found = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
+    for line in logical_lines(text):
         parts = [part.strip() for part in SENTENCE_END.split(line) if part.strip()]
         # A numbered list item ("8. Ask the person…") is one sentence, not "8." and the rest.
         while len(parts) > 1 and LIST_NUMBER.match(parts[0]):
