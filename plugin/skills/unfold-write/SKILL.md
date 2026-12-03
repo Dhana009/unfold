@@ -164,7 +164,10 @@ python3 <skill-dir>/scripts/validate.py <bank-root>
 ```
 
 `build_pages.py` copies each quote word for word into its section and footnotes it; never edit a built body by hand
-(validate.py warns U208); change `x-unfold-quotes` and rebuild. Give each new topic folder a line in `topics.yaml`, and
+(validate.py warns U208); change `x-unfold-quotes` and rebuild. A table row is quoted as a table. When a page already
+has a built body, a rebuild stops if a quote's words changed (the source was edited, or the cut changed): it names the
+new sentence numbers when it finds the old words, or says they left the source and the quote must be re-marked. Fix
+`x-unfold-quotes`, or rebuild with `--accept` only after a person changed the quotes on purpose (decision 0032). Give each new topic folder a line in `topics.yaml`, and
 add a `## YYYY-MM-DD` entry to `log.md` (newest first, no frontmatter). Keep at least 8 questions per idea after
 `--drop`. Fix every validate error, and every warning or say why it stays.
 

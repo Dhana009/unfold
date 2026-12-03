@@ -122,3 +122,53 @@ def test_a_library_link_for_a_private_source_is_accepted(bank_copy):
     codes = [f["code"] for f in validate_json(bank_copy)["findings"] if "small-changes" in f["path"]]
     assert "W116" not in codes and "W106" not in codes
 
+
+def test_a_rebuild_stops_when_the_source_shifted_and_names_the_new_numbers(bank_copy, tmp_path):
+    """Prevents a rebuild silently quoting a different sentence after the source was edited and its numbers moved."""
+    path = page(bank_copy, QUOTES)
+    lib = library(tmp_path)
+    run_script(BUILD, str(bank_copy), "--library", str(lib))
+    built = path.read_text(encoding="utf-8")
+    (lib / "paper.md").write_text("A new opening line.\n" + SOURCE, encoding="utf-8")
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib))
+    assert result.returncode == 2
+    assert "now sentences 3-4" in result.stdout
+    assert path.read_text(encoding="utf-8") == built
+
+
+def test_a_rebuild_stops_when_the_quoted_text_left_the_source(bank_copy, tmp_path):
+    """Prevents a page keeping a quote whose words are gone from its source, or swapping in other words."""
+    path = page(bank_copy, QUOTES)
+    lib = library(tmp_path)
+    run_script(BUILD, str(bank_copy), "--library", str(lib))
+    built = path.read_text(encoding="utf-8")
+    (lib / "paper.md").write_text(SOURCE.replace("huge diffs", "large changes"), encoding="utf-8")
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib))
+    assert result.returncode == 2
+    assert "no longer in it" in result.stdout
+    assert path.read_text(encoding="utf-8") == built
+
+
+def test_accept_takes_new_text_after_a_deliberate_change(bank_copy, tmp_path):
+    """Prevents the guard blocking a person who changed a source or a quote on purpose."""
+    path = page(bank_copy, QUOTES)
+    lib = library(tmp_path)
+    run_script(BUILD, str(bank_copy), "--library", str(lib))
+    (lib / "paper.md").write_text(SOURCE.replace("huge diffs", "large changes"), encoding="utf-8")
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib), "--accept")
+    assert result.returncode == 0, result.stdout
+    assert "A limit applies to large changes.[^paper]" in path.read_text(encoding="utf-8")
+
+
+def test_table_rows_are_quoted_as_a_table(bank_copy, tmp_path):
+    """Prevents a quoted table row being run together into one unreadable line of pipes."""
+    lib = tmp_path / "library"
+    lib.mkdir()
+    (lib / "paper.md").write_text("Results follow.\n| Round | Found |\n| 1 | 29 |\n| 2 | 23 |\n", encoding="utf-8")
+    path = page(bank_copy, [{"source": "paper", "file": "paper.md", "sentences": [1, 2, 4], "section": "evidence"}])
+    result = run_script(BUILD, str(bank_copy), "--library", str(lib))
+    assert result.returncode == 0, result.stdout
+    body = path.read_text(encoding="utf-8")
+    assert "> Results follow.\n>\n> | Round | Found |\n> | --- | --- |\n> | 2 | 23 |\n>\n> [^paper]" in body
+    again = run_script(BUILD, str(bank_copy), "--library", str(lib))
+    assert again.returncode == 0 and json.loads(again.stdout)["pages"] == []
