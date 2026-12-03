@@ -10,6 +10,20 @@ prints the best ideas as additional context:
     {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                             "additionalContext": "<header>\n<bank>/<idea path> | <title> | <description>\n..."}}
 
+When second-nature is on too, it gives the agent one list of memory and
+Unfold's ideas, so this hook stays quiet: it prints nothing when
+second-nature's note for the session, second-nature.json in the folder
+notes_folder.py names, exists (second-nature's decision 0037, session notes and
+rank merge; session_note.py leaves Unfold's note). second-nature then runs
+
+    search_on_prompt.py --ranked    ->    {"lines": ["<bank>/<idea path> | <title> | <description>", ...],
+                                           "hint": "<missing or stale index hint, or empty>"}
+
+with the same hook JSON on stdin. --ranked ignores the quiet check and the
+searchEachMessage switch (second-nature reads that from Unfold's note), and
+gives the same lines as the plain run, best first: both come from
+ranked_ideas(), the one home for Unfold's choice of ideas.
+
 The banks come from two files, each {"banks": ["<bank root>", ...]}, and both
 apply (docs/decisions/store-and-build/0006-two-scopes.md):
 
@@ -26,7 +40,8 @@ CLAUDE_PLUGIN_OPTION_<NAME>, and the manifest's default applies otherwise
     searchEachMessage   false turns the search off: the hook prints nothing
     ideasPerMessage     the most idea lines added to one message
 
-The hook never blocks the prompt: it always exits 0. No banks, no matches, or
+The plain hook never blocks the prompt: it always exits 0. --ranked exits 1
+with one stderr line when the search itself fails, which second-nature reports. No banks, no matches, or
 bad input print nothing. A missing or stale index adds one short hint line.
 Staleness comes from search.py's cheap check only (the folders and log.md,
 not every file), so the hook stays under a second at 1 lakh ideas
@@ -45,12 +60,16 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills" / 
 
 from build_search import SetupError, load_settings  # noqa: E402  pylint: disable=wrong-import-position
 from search import search_scored  # noqa: E402  pylint: disable=wrong-import-position
+from notes_folder import notes_folder  # noqa: E402  pylint: disable=wrong-import-position
 
 CONFIG_NAME = pathlib.Path(".claude") / "unfold.json"
 MANIFEST = pathlib.Path(__file__).resolve().parents[1] / ".claude-plugin" / "plugin.json"
 OPTION_PREFIX = "CLAUDE_PLUGIN_OPTION_"
 HEADER = "Possibly relevant ideas from the Unfold bank; open the file before acting:"
 EVENT = "UserPromptSubmit"
+BUILD_HINT = "the search index is missing or out of date; run build_search.py on "
+SECOND_NATURE_NOTE = "second-nature.json"
+RANKED_FLAG = "--ranked"
 
 
 def option(name: str) -> bool | int:
@@ -127,29 +146,63 @@ def search_banks(banks: list[pathlib.Path], prompt: str, settings: dict,
     return lines, needs_build
 
 
-def context_for(event: dict) -> str:
-    """Returns the context to add for one hook event, or "" when there is nothing to say."""
-    prompt = event.get("prompt")
-    cwd = event.get("cwd")
+def ranked_ideas(prompt: object, cwd: object) -> tuple[list[str], str]:
+    """Returns (Unfold's idea lines for one prompt, best first, at most ideasPerMessage; the index hint or "").
+
+    The hint names the banks whose index is missing or stale, without the
+    "Unfold: " prefix each caller adds in its own way.
+    """
     if not isinstance(prompt, str) or not prompt.strip():
-        return ""
-    if not option("searchEachMessage"):
-        return ""
+        return [], ""
     banks = find_banks(cwd if isinstance(cwd, str) else None)
     if not banks:
-        return ""
+        return [], ""
     lines, needs_build = search_banks(banks, prompt, load_settings(), int(option("ideasPerMessage")))
+    hint = BUILD_HINT + " ".join(str(bank) for bank in needs_build) if needs_build else ""
+    return lines, hint
+
+
+def second_nature_is_on(event: dict) -> bool:
+    """Returns True when second-nature left its note for this event's session, so it searches for both."""
+    folder = notes_folder(event.get("session_id"))
+    return folder is not None and (folder / SECOND_NATURE_NOTE).is_file()
+
+
+def context_for(event: dict) -> str:
+    """Returns the context to add for one hook event, or "" when there is nothing to say."""
+    if not option("searchEachMessage") or second_nature_is_on(event):
+        return ""
+    lines, hint = ranked_ideas(event.get("prompt"), event.get("cwd"))
     parts = []
     if lines:
         parts = [HEADER, *lines]
-    if needs_build:
-        names = " ".join(str(bank) for bank in needs_build)
-        parts.append(f"Unfold: the search index is missing or out of date; run build_search.py on {names}")
+    if hint:
+        parts.append("Unfold: " + hint)
     return "\n".join(parts)
 
 
-def main() -> int:
-    """Prints the hook output; always returns 0 so the prompt is never blocked."""
+def ranked_answer(event: object) -> dict:
+    """Returns the --ranked answer for one hook event: {"lines": [...], "hint": "..."}."""
+    if not isinstance(event, dict):
+        return {"lines": [], "hint": ""}
+    lines, hint = ranked_ideas(event.get("prompt"), event.get("cwd"))
+    return {"lines": lines, "hint": hint}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Prints the hook output, or the --ranked answer; the plain run always returns 0."""
+    args = sys.argv[1:] if argv is None else argv
+    if RANKED_FLAG in args:
+        try:
+            answer = ranked_answer(json.loads(sys.stdin.read()))
+        except ValueError:
+            answer = {"lines": [], "hint": ""}
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            # second-nature shows its own failure line and still answers with memory.
+            print(f"Unfold: {type(error).__name__}: {error}".splitlines()[0], file=sys.stderr)
+            return 1
+        print(json.dumps(answer))
+        return 0
     try:
         event = json.loads(sys.stdin.read())
         if not isinstance(event, dict):

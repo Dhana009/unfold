@@ -9,7 +9,7 @@
       "name": "unfold",
       "source": "./plugin",
       "description": "Write a knowledge bank of one-idea files with a map that agents read first, and answer from it with sources and trust. Modified from the OKF skills (Apache-2.0).",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "author": {
         "name": "Unfold authors"
       },

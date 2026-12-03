@@ -1,6 +1,17 @@
 {
-  "description": "Unfold: search the configured banks with every message and add the best ideas to the context; with plugboard installed, say hello to its hub and warn there when an index needs building",
+  "description": "Unfold: leave a session note at session start so second-nature can find Unfold's search; search the configured banks with every message and add the best ideas to the context, staying quiet when second-nature is on (it merges both); with plugboard installed, say hello to its hub and warn there when an index needs building",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_note.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [
