@@ -1,5 +1,5 @@
 ---
-status: "accepted"
+status: "superseded by ADR-0027 for new topics; existing pages keep this form"
 date: 2026-11-30
 decision-makers: the owner
 consulted: Claude (coordinator), a fresh reviewer agent

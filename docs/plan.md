@@ -1,6 +1,6 @@
 # Plan
 
-**Status: Draft** · Owner: the owner · Last checked: 2026-11-30
+**Status: Draft** · Owner: the owner · Last checked: 2026-12-03
 
 **For:** the owner and any agent working on Unfold
 **What:** the phases, in order, each with "done means"; one phase at a time, each discussed with the owner first
@@ -11,14 +11,14 @@
 | 2. Study | What each part of the official skills does; a keep / cut / change list | The owner has agreed the list ([study.md](study.md)) | done, 2026-11-30 |
 | 3. Design | One page: the map, one idea file, how an agent finds and opens it; checked against the owner's rules | The owner has agreed the page | done, 2026-11-30 ([design.md](design.md)) |
 | 4. Build | Copy, cut and change the skills into a Claude Code plugin; a checker; tests | Tests pass; a fresh reviewer has looked | built; problem 2 tasks below |
-| 5. Trial | 4 of the owner's notes as idea files; 10 real questions with and without the map | The bank answers more right than without | now: the 4 sample notes |
-| 6. Convert | All the notes, once | Every note has a home; the checker passes | later |
+| 5. Trial | 4 of the owner's notes as idea files; 10 real questions with and without the map | The bank answers more right than without | done, 2026-12-01: agent test on the full bank (see below) |
+| 6. Convert | All the notes, once | Every note has a home; the checker passes | done, 2026-12-01: 39 notes and the guard case note |
 
 ## Where we are now (read this first after a break)
 
 The owner's request: turn the study notes into a fixed bank agents reach quickly, even at lakhs of ideas, with proven
-methods, not invented ones. Rules for every note: decision 0020 (pattern form, no summarizing, intent kept and checked by a
-separate agent, complete with exact pointers, split by idea). Public repository: 0019 and 0021.
+methods, not invented ones. Rules for the 39 converted notes: decision 0020 (pattern form, no summarizing, intent kept and checked by a
+separate agent, complete with exact pointers, split by idea). New topics follow v2 ([design-v2.md](design-v2.md), below), which supersedes 0020 for them once the owner agrees. Public repository: 0019 and 0021.
 
 | Step | State |
 |---|---|
@@ -64,3 +64,15 @@ second layer of maps did not help ([research](research.md), sources 3 and 4).
   idea, (c) no map.
 
 Raised by a side agent's note, 2026-11-30.
+
+## v2: the writing side (from 2026-12-03)
+
+Design: [design-v2.md](design-v2.md). One phase at a time; each proven before the next.
+
+| Phase | What | Done means | State |
+|---|---|---|---|
+| v2.1 Record | design-v2.md; decisions 0027–0030 in the MADR template; 0020 marked superseded for new topics | a fresh review (fresheyes) passes its bar; the owner says yes | done, 2026-12-03: fresheyes passed (17 of 17 fixed); the owner said "yes" |
+| v2.2 Code | `cut_source.py`, `check_marks.py`, `build_pages.py`, `show_reads.py` and the `showReads` switch; `validate.py` changes; `copy_excerpt.py` removed | every test names the harm it prevents; `python3 -m pytest -q tests` and the linter pass | later |
+| v2.3 Skill | `unfold-write` rewritten around steps 1–9; the form template, the reader's character, keep and drop examples; the v2 Idea template | the skill, run on 3 sources of the pilot's topic, leaves the output of each of steps 1–9 (form, marks, check report, cards, pages) and `validate.py` passes on that bank | later |
+| v2.4 Pilot | the "Reviewing work" topic again, from the same sources as the 21-minute run | the gate in design-v2.md passes: the vital found-rate, measured by the spot-check, is at least 90% and every known item is found; the agent test (the same 16 blind questions on v2 pages and on today's pages) gets no fewer right; time at most 10 minutes against 21 (proposed; the owner confirms at v2.1); a hook-add, a page-open and a search "Unfold · read" line each seen in a real session | later |
+| v2.5 Review and release | fresheyes review of the code and skill; change note; version 0.4.0 | the review passes its bar; the owner says yes | later |

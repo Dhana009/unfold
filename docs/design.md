@@ -6,6 +6,8 @@
 **What:** the whole flow on one picture, one real idea file, what the map lists, and the check against the owner's rules
 **Why:** the owner's rule, 2026-10-28: "Design fully, then build once."
 
+**Since 2026-12-03 the writing side is [design-v2.md](design-v2.md)** (select sentences, never retype); the reading side below is unchanged.
+
 ## The picture
 
 ```
