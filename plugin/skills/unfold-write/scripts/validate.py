@@ -17,7 +17,9 @@
 # (W109, W111-W114, W126, I205); added U201 (description has no "Use when"),
 # U202 (no sources), U203 (root map past map_max_lines) and U204 (an idea at
 # the bank root); 2026-11-30: added U205 (search index out of date, full check),
-# U206 (a related idea named as not yet in the bank, not linked) and --complete.
+# U206 (a related idea named as not yet in the bank, not linked) and --complete;
+# 2026-12-03: added U207 (a v2 page's x-unfold-quotes malformed) and U208 (a v2
+# page body not as build_pages.py built it).
 
 """Check an OKF v0.3 bundle for conformance and field shape.
 
@@ -41,6 +43,12 @@ allowed while a bank is being converted. --complete is for a fully converted
 bank: it turns every U206 and every broken link (W115) into an error
 (docs/decisions/store-and-build/0020-idea-body-pattern-form.md).
 
+A v2 page (one with x-unfold-quotes, decision 0027) gets two more warnings:
+U207 when an x-unfold-quotes entry lacks a source id of the page, a file, a
+sentences list or "first-last", or a section of body_sections; U208 when its
+body has no build marker or was changed after build_pages.py built it. Pages
+without x-unfold-quotes are not checked for either.
+
 Usage:
     validate.py BUNDLE_ROOT [--json] [--strict] [--complete] [--now DATETIME]
 
@@ -53,6 +61,7 @@ Exit status:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -92,6 +101,10 @@ BLOCK_START_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s|^\s*#")
 COMPLETE_CODES = frozenset({"U206", "W115"})
 SETTINGS_FILE = Path(__file__).resolve().parents[3] / "settings.json"
 READ_SCRIPTS = Path(__file__).resolve().parents[2] / "unfold-read" / "scripts"
+# The marker line build_pages.py writes above a v2 page body (U208).
+BUILT_MARKER_RE = re.compile(r"^<!-- unfold: built by build_pages\.py from x-unfold-quotes; "
+                             r"do not edit by hand; sha256:([0-9a-f]{64}) -->$")
+SENTENCES_RE = re.compile(r"^\d+-\d+$")
 
 
 def load_map_max_lines() -> int:
@@ -403,6 +416,8 @@ class Checker:
             self.check_path_field(path, "resource", meta.get("resource"))
         self.check_body(path, body, body_line, source_ids)
         self.check_unfold(path, meta)
+        if meta.get("x-unfold-quotes") is not None:
+            self.check_v2_page(path, meta, body, source_ids)
         if path.parent == self.bundle:
             self.warn(path, 1, "U204", "an idea sits in the bank root: move it into a topic folder, because the root map lists topics only")
         unknown = sorted(str(k) for k in meta if str(k) not in KNOWN_KEYS and not str(k).startswith("x-"))
@@ -518,6 +533,39 @@ class Checker:
             self.warn(path, 1, "U201", 'description does not say "Use when": start it with the situation in which an agent needs the idea')
         if not as_list(meta.get("sources")):
             self.warn(path, 1, "U202", "no sources: list the note the idea comes from in sources")
+
+    def check_v2_page(self, path: Path, meta: dict, body: str, source_ids: set[str]) -> None:
+        """U207 and U208: a v2 page's quotes are well formed and its body is as build_pages.py built it."""
+        sections = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))["body_sections"]
+        quotes = meta.get("x-unfold-quotes")
+        if not isinstance(quotes, list) or not quotes:
+            self.warn(path, 1, "U207", "x-unfold-quotes is a non-empty list of quotes")
+            return
+        for number, quote in enumerate(quotes, start=1):
+            if not isinstance(quote, dict):
+                self.warn(path, 1, "U207", f"quote {number} of x-unfold-quotes is not a mapping")
+                continue
+            sentences = quote.get("sentences")
+            problems = []
+            if quote.get("source") not in source_ids:
+                problems.append(f"source {quote.get('source')!r} is not a sources[].id")
+            if blank(quote.get("file")):
+                problems.append("no file")
+            if not ((isinstance(sentences, list) and sentences and all(isinstance(n, int) and n > 0 for n in sentences))
+                    or (isinstance(sentences, str) and SENTENCES_RE.match(sentences.strip()))):
+                problems.append("sentences is a list of numbers or 'first-last'")
+            if quote.get("section") not in sections:
+                problems.append(f"section is one of {', '.join(sections)}")
+            for problem in problems:
+                self.warn(path, 1, "U207", f"quote {number} of x-unfold-quotes: {problem}")
+        lines = body.splitlines()
+        marker = next((i for i, line in enumerate(lines) if BUILT_MARKER_RE.match(line.strip())), None)
+        if marker is None:
+            self.warn(path, 1, "U208", "a v2 page body is built by build_pages.py: run it (no build marker found)")
+            return
+        rest = "\n".join(lines[marker + 1:]).strip() + "\n"
+        if hashlib.sha256(rest.encode("utf-8")).hexdigest() != BUILT_MARKER_RE.match(lines[marker].strip()).group(1):
+            self.warn(path, 1, "U208", "the body was changed after build_pages.py built it: change x-unfold-quotes and rebuild instead")
 
     # ---- body (sections 5.1 and 6.1) ----------------------------------------
 

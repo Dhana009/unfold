@@ -39,6 +39,8 @@ CLAUDE_PLUGIN_OPTION_<NAME>, and the manifest's default applies otherwise
 
     searchEachMessage   false turns the search off: the hook prints nothing
     ideasPerMessage     the most idea lines added to one message
+    showReads           true (the default) also shows the person one status line,
+                        "Unfold · added N ideas: <titles>" (decision 0030)
 
 The plain hook never blocks the prompt: it always exits 0. --ranked exits 1
 with one stderr line when the search itself fails, which second-nature reports. No banks, no matches, or
@@ -168,17 +170,30 @@ def second_nature_is_on(event: dict) -> bool:
     return folder is not None and (folder / SECOND_NATURE_NOTE).is_file()
 
 
-def context_for(event: dict) -> str:
-    """Returns the context to add for one hook event, or "" when there is nothing to say."""
-    if not option("searchEachMessage") or second_nature_is_on(event):
+def status_line(lines: list[str]) -> str:
+    """Returns the person's status line for the ideas added, or "" when showReads is off or none were added.
+
+    Decision 0030: the person sees, every time, that Unfold was used. Each idea
+    line is "<bank>/<path> | <title> | <description>"; the status names titles.
+    """
+    if not lines or not option("showReads"):
         return ""
+    titles = [line.split(" | ")[1] if line.count(" | ") >= 2 else line for line in lines]
+    plural = "" if len(lines) == 1 else "s"
+    return f"Unfold · added {len(lines)} idea{plural}: " + ", ".join(titles)
+
+
+def context_for(event: dict) -> tuple[str, str]:
+    """Returns (the context to add for one hook event, the person's status line); "" for nothing to say."""
+    if not option("searchEachMessage") or second_nature_is_on(event):
+        return "", ""
     lines, hint = ranked_ideas(event.get("prompt"), event.get("cwd"))
     parts = []
     if lines:
         parts = [HEADER, *lines]
     if hint:
         parts.append("Unfold: " + hint)
-    return "\n".join(parts)
+    return "\n".join(parts), status_line(lines)
 
 
 def ranked_answer(event: object) -> dict:
@@ -211,12 +226,15 @@ def main(argv: list[str] | None = None) -> int:
         event = json.loads(sys.stdin.read())
         if not isinstance(event, dict):
             return 0
-        context = context_for(event)
+        context, status = context_for(event)
     except Exception:  # pylint: disable=broad-exception-caught
         # A hook that fails must not stop the user's message.
         return 0
     if context:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": context}}))
+        output = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": context}}
+        if status:
+            output["systemMessage"] = status
+        print(json.dumps(output))
     return 0
 
 

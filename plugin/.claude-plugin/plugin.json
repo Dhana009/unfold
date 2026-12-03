@@ -26,6 +26,12 @@
       "title": "Ideas per message",
       "description": "How many idea lines the search adds to each message, at most.",
       "default": 5
+    },
+    "showReads": {
+      "type": "boolean",
+      "title": "Show what Unfold read",
+      "description": "Show a status line in the chat each time Unfold adds ideas, a bank page is opened or the bank is searched.",
+      "default": true
     }
   }
 }
