@@ -143,7 +143,7 @@ def test_session_start_writes_the_note_with_its_settings(home, temp, project):
     assert (result.stdout, result.stderr) == ("", "")
     note = json.loads((note_folder(temp) / "unfold.json").read_text(encoding="utf-8"))
     assert note == {"plugin": "unfold", "version": manifest_version(), "hooks": str(HOOKS_DIR),
-                    "searchEachMessage": True, "ideasPerMessage": DEFAULT_IDEAS}
+                    "searchEachMessage": True, "ideasPerMessage": DEFAULT_IDEAS, "showReads": True}
     assert pathlib.Path(note["hooks"]).is_absolute()
     assert (pathlib.Path(note["hooks"]) / "search_on_prompt.py").is_file()
 
@@ -154,12 +154,13 @@ def test_session_note_records_the_plugin_options(home, temp, project):
     Guards: second-nature asking Unfold after the person turned Unfold's search off, or asking for the wrong number
     of ideas.
     """
-    options = {"searchEachMessage": "false", "ideasPerMessage": "3"}
+    options = {"searchEachMessage": "false", "ideasPerMessage": "3", "showReads": "false"}
     result = run(SESSION_NOTE, start_event(project), hook_env(home, temp, options))
     assert result.returncode == 0
     note = json.loads((note_folder(temp) / "unfold.json").read_text(encoding="utf-8"))
     assert note["searchEachMessage"] is False
     assert note["ideasPerMessage"] == 3
+    assert note["showReads"] is False
 
 
 def test_session_note_falls_back_to_python_temp_folder(home, project, tmp_path):
