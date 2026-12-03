@@ -15,6 +15,7 @@ folder and the real ~/.claude/unfold.json are never read or written.
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -336,3 +337,51 @@ def test_version_is_0_3_0():
     assert manifest_version() == "0.3.0"
     market = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
     assert [p["version"] for p in market["plugins"] if p["name"] == "unfold"] == ["0.3.0"]
+
+
+# Failures reported, never swallowed, and never shown at session start (review round 1).
+
+
+def copy_plugin(tmp_path: pathlib.Path) -> pathlib.Path:
+    """Copies the plugin folder under tmp_path, so a test can break one file of the copy and run it."""
+    target = tmp_path / "plugin-copy"
+    shutil.copytree(PLUGIN, target, ignore=shutil.ignore_patterns("__pycache__", "node_modules"))
+    return target
+
+
+def test_ranked_exits_non_zero_with_one_stderr_line_when_the_search_raises_value_error(home, temp, project,
+                                                                                       tmp_path):
+    """Exits non-zero, prints nothing on stdout and one stderr line when the search itself raises ValueError.
+
+    A copy of the plugin whose settings.json has a column weight that is not a number makes the search raise
+    ValueError (float("heavy")) after the event was read.
+
+    Guards: second-nature showing no knowledge and no failure line, as if no idea matched, when Unfold's search
+    broke.
+    """
+    plugin = copy_plugin(tmp_path)
+    settings_file = plugin / "settings.json"
+    settings = json.loads(settings_file.read_text(encoding="utf-8"))
+    settings["search_weights"]["title"] = "heavy"
+    settings_file.write_text(json.dumps(settings), encoding="utf-8")
+    bank = make_bank(tmp_path / "bank")
+    write_config(project, [bank])
+    result = run(plugin / "hooks" / "search_on_prompt.py", prompt_event(GUARD_PROMPT, project),
+                 hook_env(home, temp), "--ranked")
+    assert result.returncode != 0, result.stdout
+    assert result.stdout == ""
+    assert len(result.stderr.strip().splitlines()) == 1, result.stderr
+
+
+def test_session_start_exits_0_silently_when_its_import_of_the_message_hook_fails(home, temp, project, tmp_path):
+    """Exits 0 with no output when session_note.py cannot import search_on_prompt.py.
+
+    A copy of the plugin whose search_on_prompt.py has a syntax error makes the import fail.
+
+    Guards: a traceback or an error shown at every session start because Unfold's message hook module is broken.
+    """
+    plugin = copy_plugin(tmp_path)
+    (plugin / "hooks" / "search_on_prompt.py").write_text("def broken(:\n", encoding="utf-8")
+    result = run(plugin / "hooks" / "session_note.py", start_event(project), hook_env(home, temp))
+    assert result.returncode == 0, result.stderr
+    assert (result.stdout, result.stderr) == ("", "")
