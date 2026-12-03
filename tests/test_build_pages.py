@@ -101,3 +101,15 @@ def test_old_pages_without_quotes_are_not_checked(bank_copy):
     """Prevents the 51 existing pages failing the new v2 checks (decision 10 of design-v2)."""
     codes = [f["code"] for f in validate_json(bank_copy)["findings"]]
     assert "U207" not in codes and "U208" not in codes
+
+
+def test_leading_markdown_marks_are_stripped_but_words_kept(bank_copy, tmp_path):
+    """Prevents pages full of nested '> >' and stray bullets from Markdown sources, without changing a word."""
+    root = tmp_path / "library"
+    root.mkdir()
+    (root / "notes.md").write_text('> - **Cap the loop.** Stop at round 3.\n8. Ask the person to step back.\n', encoding="utf-8")
+    path = page(bank_copy, [{"source": "paper", "file": "notes.md", "sentences": "1-2", "section": "what-to-do"}])
+    assert run_script(BUILD, str(bank_copy), "--library", str(root)).returncode == 0
+    body = path.read_text(encoding="utf-8").split("---\n", 2)[2]
+    assert "> **Cap the loop.** Stop at round 3. Ask the person to step back.[^paper]" in body
+

@@ -18,9 +18,12 @@ or a question the form lacks, is refused.
 
 The gate ("How the gate is counted" in the design): a vital item is a run of
 neighbouring sentences marked for one vital question in one piece, by either
-reader. Found is their count. The spot-check reader reads a random sample of
-the pieces where neither reader marked a vital question; estimated missed =
-its vital items x (those pieces / sampled), rounded up. The topic passes when
+reader. Found is their count. The spot-check reader rereads a random sample of
+all the topic's pieces (10%, at least spot_min); each vital item it marks that
+shares no sentence with the readers' items is missed; estimated missed = those
+x (all pieces / sampled), rounded up. Sampling all pieces, not only the ones
+with nothing marked, also catches a sentence skipped in a piece where other
+sentences were marked (found by the first pilot, 2026-12-03). The topic passes when
 found / (found + estimated missed) is at least found_rate_target (settings,
 90%), every known item is inside a marked vital sentence, both readers read
 every piece and the spot-check read its whole sample. The two readers' overlap
@@ -157,28 +160,19 @@ def items(marks_by_reader: list[dict], vital: set[str]) -> list[tuple[str, list[
     return found
 
 
-def nothing_pieces(form: dict, records: pathlib.Path, topic: str) -> list[tuple[str, int]]:
-    """Returns (source, piece) for every piece both readers read and neither marked for a vital question."""
-    vital = vital_ids(form)
-    result = []
-    for source in form["sources"]:
-        entry = load_record(records, source)["topics"].get(topic, {})
-        for piece in source_pieces(form, source):
-            key = str(piece["n"])
-            marks = [entry.get(r, {}).get(key) for r in READERS]
-            if all(m is not None for m in marks) and not items(marks, vital):
-                result.append((source, piece["n"]))
-    return result
+def all_pieces(form: dict) -> list[tuple[str, int]]:
+    """Returns (source, piece) for every piece of the topic's sources."""
+    return [(source, piece["n"]) for source in form["sources"] for piece in source_pieces(form, source)]
 
 
 def sample(records: pathlib.Path, topic: str) -> list[tuple[str, int]]:
-    """Picks the spot-check sample once, stores it in the reading records and returns it."""
+    """Picks the spot-check sample once, from all the topic's pieces, stores it in the reading records and returns it."""
     form = load_form(records, topic)
     unread = unread_pieces(form, records, topic, READERS)
     if unread:
         raise RecordError(f"{len(unread)} piece(s) not read by both readers yet, first {unread[0][0]} piece {unread[0][1]}")
     settings = load_settings()
-    pool = nothing_pieces(form, records, topic)
+    pool = all_pieces(form)
     size = min(len(pool), max(settings["spot_min"], math.ceil(len(pool) * settings["spot_share"])))
     chosen = sorted(random.Random(f"{topic}:{len(pool)}").sample(pool, size))
     by_source: dict[str, list[int]] = {}
@@ -245,9 +239,12 @@ def gate(records: pathlib.Path, topic: str) -> dict:
             spot = entry.get(SPOT, {}).get(str(piece))
             if spot is None:
                 sample_unread.append((source, piece))
-            else:
-                spot_items += len(items([spot], vital))
-    pool = len(nothing_pieces(form, records, topic))
+                continue
+            readers_marked = {(q, n) for r in READERS for q in vital
+                              for n in entry.get(r, {}).get(str(piece), {}).get(q, [])}
+            spot_items += sum(1 for question, run in items([spot], vital)
+                              if not any((question, n) in readers_marked for n in run))
+    pool = len(all_pieces(form))
     missed = math.ceil(spot_items * pool / sampled) if sampled else 0
     rate = found / (found + missed) if found + missed else 0.0
     unread = unread_pieces(form, records, topic, READERS)
@@ -258,7 +255,7 @@ def gate(records: pathlib.Path, topic: str) -> dict:
     reasons = []
     if unread:
         reasons.append(f"{len(unread)} piece(s) not read by both readers")
-    if pool and not sampled:
+    if not sampled:
         reasons.append("no spot-check sample yet: run sample")
     if sample_unread:
         reasons.append(f"{len(sample_unread)} sampled piece(s) not spot-checked")
@@ -270,7 +267,7 @@ def gate(records: pathlib.Path, topic: str) -> dict:
     reasons.extend(f"known item {k} not found" for k, ok in known.items() if not ok)
     return {"topic": topic, "passed": not reasons, "reasons": reasons, "found": found,
             "estimated_missed": missed, "found_rate": round(rate, 4), "target": settings["found_rate_target"],
-            "spot_items": spot_items, "sampled": sampled, "nothing_pieces": pool, "known_items": known,
+            "spot_missed_items": spot_items, "sampled": sampled, "pieces": pool, "known_items": known,
             "unread": [f"{s} piece {p}" for s, p in unread],
             "overlap_info": {"a": per_reader["a"], "b": per_reader["b"], "both": both,
                              "estimated_missed": overlap_estimate}}

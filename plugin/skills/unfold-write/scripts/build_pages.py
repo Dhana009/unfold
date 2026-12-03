@@ -43,6 +43,9 @@ from cut_source import SourceError, load_settings, sentence_text
 MARKER = "<!-- unfold: built by build_pages.py from x-unfold-quotes; do not edit by hand; sha256:{} -->"
 MARKER_PATTERN = re.compile(r"^<!-- unfold: built by build_pages\.py from x-unfold-quotes; do not edit by hand; sha256:([0-9a-f]{64}) -->$")
 RESERVED = ("index.md", "log.md")
+# Leading Markdown marks of a source line: block quotes, list bullets, numbered items. Stripped from a quote so the page
+# shows one clean block quote; the words are never touched (first pilot, 2026-12-03).
+LEADING_MARKS = re.compile(r"^(?:>\s*|[-*+]\s+|\d+[.)]\s+)+")
 
 
 class BuildError(Exception):
@@ -72,6 +75,11 @@ def numbers_of(value: object) -> list[int]:
     raise BuildError(f"sentences {value!r} is not a list of numbers or 'first-last'")
 
 
+def clean(sentence: str) -> str:
+    """Returns a source sentence without its leading Markdown marks (>, -, *, 1.), words unchanged."""
+    return LEADING_MARKS.sub("", sentence).strip()
+
+
 def body_hash(rest: str) -> str:
     """Returns the sha256 of the body below the marker line, outer blank lines left out (as validate.py reads it)."""
     return hashlib.sha256((rest.strip() + "\n").encode("utf-8")).hexdigest()
@@ -99,7 +107,7 @@ def build_body(meta: dict, library: pathlib.Path, sections: list[str]) -> str:
         if not quote.get("file"):
             raise BuildError(f"quote {number}: no file")
         try:
-            text = " ".join(sentence_text(library / str(quote["file"]), numbers_of(quote.get("sentences"))))
+            text = " ".join(clean(s) for s in sentence_text(library / str(quote["file"]), numbers_of(quote.get("sentences"))))
         except SourceError as error:
             raise BuildError(f"quote {number}: {error}") from error
         by_section[section].append(f"> {text}[^{source}]")

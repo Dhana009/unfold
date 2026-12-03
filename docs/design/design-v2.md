@@ -64,7 +64,7 @@ LIBRARY (any folder of sources, never written to)      BANK (small, trusted, wha
         │
  4. CHECK (code): every piece read by both? numbers valid? overlap → estimated found-rate;
         │          known items found?
- 5. SPOT-CHECK (a fresh model): rereads a random sample of "nothing" pieces
+ 5. SPOT-CHECK (a fresh model): rereads a random sample of all pieces
         │
         ├── vital found-rate (by the spot-check) ≥ 90% and every known item found? ── no ──▶ fix the form or the cut, rerun (2 reruns, then ask)
         ▼ yes
@@ -98,8 +98,10 @@ LIBRARY (any folder of sources, never written to)      BANK (small, trusted, wha
 
 **How the gate is counted (one number, decided by the owner on 2026-12-03).** A *vital item* is one sentence, or a
 run of neighbouring sentences, that answers a vital question in one piece. *Found* = the vital items marked by either
-reader. The spot-check (step 5) rereads a random sample of "nothing" pieces; *estimated missed* = the vital items it
-finds there × (all "nothing" pieces ÷ sampled pieces), rounded up. **Found-rate = found ÷ (found + estimated missed).
+reader. The spot-check (step 5) rereads a random sample of all the topic's pieces; each vital item it marks that shares no
+sentence with the readers' items is missed, and *estimated missed* = those × (all pieces ÷ sampled pieces), rounded
+up. (Sampling all pieces, not only those with nothing marked, was fixed after the first pilot of 2026-12-03: when
+readers mark something in every piece, a "nothing"-only sample is empty and proves nothing.) **Found-rate = found ÷ (found + estimated missed).
 The topic passes when the found-rate is at least 90% and every known item is found.** That is the only pass test, in
 this design and in the plan; it works at any topic size. The readers' overlap (a × b ÷ both, minus found) is shown
 beside it for information only and never decides: two readers can share a blind spot, so the spot-check, by a fresh
@@ -117,7 +119,7 @@ and the owner sees every claim with its quotes in step 8 before anything enters 
 | 1 | **The model selects; it never retypes knowledge.** It outputs sentence numbers; code copies the sentences. Its own words are only the title, the "Use when" line, a 1–2 line claim and the questions | rewriting is where errors and slowness came from (findings 2, 3); Cochrane: quote, do not summarize |
 | 2 | **The questions decide what is kept,** through a form approved once per topic, tried on 2–3 sources first (the pilot) | Cochrane C43 (a piloted form) and ch. 5 ("linked directly to the review question") |
 | 3 | **Target: at least 90% of vital items found, per topic, measured by the spot-check** (as in "How the gate is counted"); okay items are counted without a target. A topic below the target, or with a known item missing, is not built | 100% is not achievable (TREC); state a target (Callaghan 2024); a random check of the skipped never stopped short (Repke 2026); act on the count. 90% is the owner's choice, 2026-12-03: "Keep one number, one target which is reliable" |
-| 4 | **Four guards:** (a) code makes sure every piece of every source is read and marked; (b) two different models read every piece; (c) a fresh model spot-checks 10% of the "nothing" pieces, at least 20 (a guess, tuned by the pilot); (d) 3–5 known items per topic must turn up | Liu 2024 (long input loses the middle); Cochrane C46 (two readers); Repke 2026 (random check of the skipped); Cochrane ch. 4 (known items) |
+| 4 | **Four guards:** (a) code makes sure every piece of every source is read and marked; (b) two different models read every piece; (c) a fresh model spot-checks 10% of all pieces, at least 20 (a guess, tuned by the pilot); (d) 3–5 known items per topic must turn up | Liu 2024 (long input loses the middle); Cochrane C46 (two readers); Repke 2026 (random check of the skipped); Cochrane ch. 4 (known items) |
 | 5 | **Pieces of about 1,000 words** (a guess, tuned by the pilot) | Liu 2024 (S1165: accuracy falls on long inputs); the size itself is a guess for the pilot |
 | 6 | **Library, bank and reading record; convert on demand.** The library keeps everything; the bank holds only ideas the owner picked; each source's reading record says what was taken and what was not. Forms and reading records live in a records folder, so the library's sources are never touched | the owner: "this is a knowledge bank… not a library"; "if tomorrow I want more knowledge, how do I know that we have already extracted this information" |
 | 7 | **The card lives in the page's top block** (OKF fields plus `x-unfold-quotes`); code builds the body from the quotes, in fixed sections: What to do, Evidence, Examples, Limits, Disagreements. No everyday example | one home per thing; OKF allows producer keys `x-<producer>-<name>`; the owner, 2026-12-03: "Drop everyday example, we don't need" |

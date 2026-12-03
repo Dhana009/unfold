@@ -61,3 +61,10 @@ def test_a_pdf_is_refused_with_a_hint(tmp_path):
     result = run_script(CUT, "show", str(pdf))
     assert result.returncode == 2
     assert ".txt" in result.stderr
+
+
+def test_a_numbered_list_item_stays_one_sentence(tmp_path):
+    """Prevents "8." being cut off its item, which would make a quote of that item lose its words."""
+    text = show(source(tmp_path, "8. Ask the person to step back.\n10) Stop here.\n"))["pieces"][0]["text"].splitlines()
+    assert text == ["[1] 8. Ask the person to step back.", "[2] 10) Stop here."]
+

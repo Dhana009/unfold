@@ -90,7 +90,7 @@ def test_the_sample_waits_until_both_readers_read_everything(tmp_path):
 
 
 def test_the_gate_passes_when_the_spot_check_finds_nothing_missed(tmp_path):
-    """Prevents a well-read topic failing: found 1, spot-check finds 0, known item found, so 100% passes."""
+    """Prevents a well-read topic failing: found 1, the spot-check finds nothing new, known item found, so 100% passes."""
     records = setup(tmp_path, known="Rule number 1")
     read_all(records)
     sample = json.loads(run_script(MARKS, "sample", str(records), TOPIC).stdout)["sample"]
@@ -127,12 +127,32 @@ def test_a_missing_known_item_fails_the_gate(tmp_path):
     assert "known item k1 not found" in report["reasons"]
 
 
-def test_a_spot_mark_outside_the_sample_is_refused(tmp_path):
-    """Prevents the spot-check reading pieces of its own choosing instead of the random sample."""
-    records = setup(tmp_path)
-    read_all(records)
+def test_a_skipped_sentence_in_a_marked_piece_counts_as_missed(tmp_path):
+    """Prevents a 100% that proves nothing: readers marked every piece but skipped a vital sentence inside one
+    (the flaw the first pilot found, 2026-12-03)."""
+    records = setup(tmp_path, pieces=1)
+    ranges = read_all(records)
+    first, last = ranges[0]
     run_script(MARKS, "sample", str(records), TOPIC)
-    assert mark(records, "spot", 1, {}).returncode == 2
+    for number in range(1, len(ranges) + 1):
+        spot = {"q1": [first, last]} if number == 1 else {}
+        assert mark(records, "spot", number, spot).returncode == 0
+    code, report = gate(records)
+    assert report["spot_missed_items"] == 1
+    assert report["found_rate"] == 0.5
+    assert code == 1
+
+
+def test_a_spot_find_the_readers_already_had_is_not_missed(tmp_path):
+    """Prevents a well-read topic failing because the spot-check found the same sentence again."""
+    records = setup(tmp_path, pieces=1)
+    ranges = read_all(records)
+    run_script(MARKS, "sample", str(records), TOPIC)
+    for number in range(1, len(ranges) + 1):
+        mark(records, "spot", number, {"q1": [ranges[0][0]]} if number == 1 else {})
+    code, report = gate(records)
+    assert report["spot_missed_items"] == 0
+    assert code == 0, report["reasons"]
 
 
 def test_the_library_is_never_written(tmp_path):

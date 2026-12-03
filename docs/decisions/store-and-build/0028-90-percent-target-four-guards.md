@@ -31,7 +31,8 @@ does a topic show it missed little, without the owner reading every source?
 Chosen option: "90% by the spot-check, plus four guards", because the spot-check is the only stopping method that
 never stopped short (Repke 2026; Callaghan 2020) and one plain number works for small topics too. The guards: (a)
 code makes sure every piece of every source is read and marked; (b) two different models read every piece; (c) a
-fresh model spot-checks 10% of the "nothing" pieces, at least 20; (d) 3–5 known items per topic must turn up. The
+fresh model spot-checks 10% of all pieces, at least 20 (all pieces, not only those with nothing marked: the first
+pilot, 2026-12-03, showed a "nothing"-only sample is empty when readers mark every piece); (d) 3–5 known items per topic must turn up. The
 two readers' overlap is shown for information only. A topic below 90%, or with a known item missing, is fixed and
 rerun at most twice, then the owner decides.
 

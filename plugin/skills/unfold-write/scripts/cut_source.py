@@ -33,6 +33,7 @@ SETTINGS = pathlib.Path(__file__).resolve().parents[3] / "settings.json"
 TEXT_SUFFIXES = (".md", ".txt", ".markdown")
 SENTENCE_END = re.compile(r"(?<=[.!?])[\"')\]]*\s+(?=[\"'(\[]*[A-Z0-9])")
 READERS = 2
+LIST_NUMBER = re.compile(r"^(?:[>*+-]\s*)*\d+[.)]$")
 
 
 class SourceError(Exception):
@@ -66,7 +67,11 @@ def sentences(text: str) -> list[str]:
         line = line.strip()
         if not line:
             continue
-        found.extend(part.strip() for part in SENTENCE_END.split(line) if part.strip())
+        parts = [part.strip() for part in SENTENCE_END.split(line) if part.strip()]
+        # A numbered list item ("8. Ask the person…") is one sentence, not "8." and the rest.
+        while len(parts) > 1 and LIST_NUMBER.match(parts[0]):
+            parts[:2] = [parts[0] + " " + parts[1]]
+        found.extend(parts)
     return found
 
 
