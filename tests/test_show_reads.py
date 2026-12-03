@@ -71,11 +71,11 @@ def test_bad_input_never_blocks_a_tool(tmp_path):
     assert result.returncode == 0 and result.stdout == ""
 
 
-def test_the_hooks_file_runs_show_reads_after_read_and_bash():
+def test_the_hooks_file_runs_show_reads_after_read_bash_grep_and_glob():
     """Prevents the status line silently never running because the hook is not registered."""
     hooks = json.loads((REPO / "plugin" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
     entry = hooks["PostToolUse"][0]
-    assert entry["matcher"] == "Read|Bash"
+    assert entry["matcher"] == "Read|Bash|Grep|Glob"
     assert "show_reads.py" in entry["hooks"][0]["command"]
 
 
@@ -91,5 +91,21 @@ def test_showing_a_bank_page_with_cat_counts_as_a_read(bank_copy, tmp_path):
     home = home_with(tmp_path, bank_copy)
     out = run_hook({"tool_name": "Bash", "tool_input": {"command": f"cat {page}"}, "cwd": str(tmp_path)}, home)
     assert json.loads(out) == {"systemMessage": "Unfold · read: bank/change-over-time/hyrums-law.md, Hyrum's Law"}
-    for command in (f"ls {page.parent}", f"ls {page} | head", f"sed -i 's/a/b/' {page}"):
+    piped = run_hook({"tool_name": "Bash", "tool_input": {"command": f"cat {page} | head -40"}, "cwd": str(tmp_path)}, home)
+    assert json.loads(piped)["systemMessage"].startswith("Unfold · read: bank/change-over-time/hyrums-law.md")
+    for command in (f"ls {page.parent}", f"ls {page} | head", f"sed -i 's/a/b/' {page}", f"cat {page} > /tmp/x"):
         assert run_hook({"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(tmp_path)}, home) == ""
+
+
+def test_a_grep_or_glob_inside_a_bank_shows_a_search_line(bank_copy, tmp_path):
+    """Prevents the agent searching bank pages with its own tools while the person sees nothing (side agent, 2026-12-03)."""
+    home = home_with(tmp_path, bank_copy)
+    grep = run_hook({"tool_name": "Grep", "tool_input": {"pattern": "Hyrum", "path": str(bank_copy / "change-over-time")},
+                     "cwd": str(tmp_path)}, home)
+    assert json.loads(grep) == {"systemMessage": "Unfold · searched: Hyrum in bank/change-over-time"}
+    glob = run_hook({"tool_name": "Glob", "tool_input": {"pattern": "**/*.md", "path": str(bank_copy)}, "cwd": str(tmp_path)},
+                    home)
+    assert json.loads(glob) == {"systemMessage": "Unfold · searched: **/*.md in bank"}
+    outside = run_hook({"tool_name": "Grep", "tool_input": {"pattern": "Hyrum", "path": str(tmp_path)}, "cwd": str(tmp_path)},
+                       home)
+    assert outside == ""

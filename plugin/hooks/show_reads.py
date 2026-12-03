@@ -10,6 +10,7 @@ hook's JSON on stdin and prints one line for the person, as
     Unfold · read: <bank folder>/<path>, <title>      a Read of a page inside a configured bank
     Unfold · read: <bank folder>/<path>, <title>      a Bash cat, head, tail, sed, less or bat of such a page
     Unfold · searched: <words>                         a Bash run of unfold-read's search.py or scan.py
+    Unfold · searched: <pattern> in <bank folder>/<path>  a Grep or Glob inside a configured bank
 
 The banks are the ones search_on_prompt.py finds (repository and system scope).
 The showReads switch in the plugin's userConfig turns it off. Anything else,
@@ -19,6 +20,7 @@ always exits 0. No model and no network.
 
 from __future__ import annotations
 
+import glob
 import json
 import pathlib
 import re
@@ -78,29 +80,56 @@ def search_line(command: object) -> str:
         return ""
     for index, word in enumerate(words):
         name = pathlib.PurePath(word).name
-        if name in SEARCH_SCRIPTS and "unfold-read" in word:
+        runs = index == 0 or pathlib.PurePath(words[index - 1]).name.startswith("python")  # the script is run, not just named
+        if runs and name in SEARCH_SCRIPTS and "unfold-read" in word:
             rest = [w for w in words[index + 1:] if not w.startswith("-") and "/" not in w]
             return "Unfold · searched: " + (" ".join(rest) if rest else name)
     return ""
 
 
 def bash_read_line(command: object, cwd: object) -> str:
-    """Returns the status line for a Bash command that shows bank pages (cat, head…), else ""."""
-    if not isinstance(command, str):
+    """Returns the status line for a Bash command that shows bank pages (cat, head…), else "".
+
+    The first command of a pipe must be the reader (cat page | head counts; ls page | head does not); no redirect,
+    list, substitution or newline, so the line never claims a read that did not happen.
+    """
+    if not isinstance(command, str) or re.search(r"[;&<>`$]|\|\||\n", command):
         return ""
     try:
-        words = shlex.split(command, comments=False)
+        words = shlex.split(command.split("|", 1)[0], comments=False)
     except ValueError:
         return ""
-    # Only a plain command (cat, head…) counts: no pipe, redirect, list or substitution, no -i, no glob.
-    if not words or pathlib.PurePath(words[0]).name not in READERS or re.search(r"[|;&<>`$]|\n", command):
+    if not words or pathlib.PurePath(words[0]).name not in READERS:
         return ""
     if words[0] == "sed" and any(w.startswith("-") and not w.startswith("--") and "i" in w for w in words[1:]):
         return ""  # sed -i edits the page, it does not read it
     base = pathlib.Path(cwd) if isinstance(cwd, str) else pathlib.Path()
-    files = [w for w in words[1:] if w.endswith(".md") and (base / pathlib.Path(w).expanduser()).is_file()]
+    files = [m for w in words[1:] if w.endswith(".md") for m in sorted(glob.glob(str(base / pathlib.Path(w).expanduser())))
+             if pathlib.Path(m).is_file()]
     found = [line[len("Unfold · read: "):] for line in (read_line(w, cwd) for w in files) if line]
     return "Unfold · read: " + "; ".join(found) if found else ""
+
+
+def tool_search_line(tool_input: dict, cwd: object) -> str:
+    """Returns the status line for a Grep or Glob whose folder is inside a configured bank, else ""."""
+    pattern = tool_input.get("pattern")
+    if not isinstance(pattern, str) or not pattern:
+        return ""
+    where = tool_input.get("path") if isinstance(tool_input.get("path"), str) else (cwd if isinstance(cwd, str) else "")
+    if not where:
+        return ""
+    path = pathlib.Path(where).expanduser()
+    if not path.is_absolute() and isinstance(cwd, str):
+        path = pathlib.Path(cwd) / path
+    path = path.resolve()
+    for bank in find_banks(cwd if isinstance(cwd, str) else None):
+        if path == bank or path.is_relative_to(bank):
+            relative = path.relative_to(bank)
+            place = bank.name if str(relative) == "." else f"{bank.name}/{relative}"
+            return f"Unfold · searched: {pattern} in {place}"
+        if str(bank) in pattern:  # the bank path is inside the pattern, so it does reach the bank
+            return f"Unfold · searched: {pattern} in {bank.name}"
+    return ""
 
 
 def status_for(event: dict) -> str:
@@ -112,6 +141,8 @@ def status_for(event: dict) -> str:
         return read_line(tool_input.get("file_path"), event.get("cwd"))
     if event.get("tool_name") == "Bash":
         return search_line(tool_input.get("command")) or bash_read_line(tool_input.get("command"), event.get("cwd"))
+    if event.get("tool_name") in ("Grep", "Glob"):
+        return tool_search_line(tool_input, event.get("cwd"))
     return ""
 
 

@@ -330,15 +330,15 @@ def test_hooks_json_registers_the_session_note_at_session_start():
     assert SESSION_NOTE.is_file()
 
 
-def test_version_is_0_4_0():
-    """Puts 0.4.0 in the plugin manifest and in the marketplace entry.
+def test_version_is_0_4_1():
+    """Puts 0.4.1 in the plugin manifest and in the marketplace entry.
 
     Guards: an install that keeps the old Unfold (no v2 writing side, no showReads in the note) because the version
     did not go up, or the two version fields disagreeing.
     """
-    assert manifest_version() == "0.4.0"
+    assert manifest_version() == "0.4.1"
     market = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
-    assert [p["version"] for p in market["plugins"] if p["name"] == "unfold"] == ["0.4.0"]
+    assert [p["version"] for p in market["plugins"] if p["name"] == "unfold"] == ["0.4.1"]
 
 
 # Failures reported, never swallowed, and never shown at session start (review round 1).

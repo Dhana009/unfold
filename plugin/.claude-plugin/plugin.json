@@ -1,6 +1,6 @@
 {
   "name": "unfold",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Write a knowledge bank of one-idea files with a map that agents read first, and answer from it with sources and trust. Modified from the Open Knowledge Format (OKF) skills by Google (Apache-2.0).",
   "author": {
     "name": "Unfold authors"

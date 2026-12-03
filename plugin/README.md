@@ -16,6 +16,8 @@
 
 ## Changes
 
+- 0.4.1 (2026-12-03): the status line also shows "Unfold · searched" when a Grep or Glob returns bank pages, and "Unfold · read" for a piped `cat page | head`, never for a command that only names a page or a script (fresheyes w-a61a6b3c passed).
+
 - 0.4.0 (2026-12-03): the v2 writing side. Models only mark sentence numbers and code copies the quotes, so knowledge is never retyped (decision 0027): `cut_source.py` (numbered sentences; wrapped lines joined, closing quote marks kept), `check_marks.py` (two readers of different models, a spot-check over all pieces and the 90% gate, 0028), `build_pages.py` (bodies built from the quotes; table rows kept as tables; a rebuild stops when a source changed under a quote, by a hidden fingerprint per quote, 0032), `library:` links for private sources (0031), validate.py's U207 and U208, and the `showReads` status lines "Unfold · read", "searched" and "added" (0030; also for a plain `cat` of a page; the session note carries showReads so second-nature shows "added" when it is on, its 0041). The agent test leaves the owner's own banks out (`UNFOLD_SYSTEM_CONFIG`). `copy_excerpt.py` removed. Pilot on the old run's 27 sources: 14.6 minutes against 21 (1.02 against 1.47 minutes per 1,000 words), gate 92.2% with 5 of 5 known items, and the agent test level with today's pages (right page opened 10.75 against 10.5 of 14, mean of 4 runs). Known gap: on questions the bank does not cover, agents with v2 pages never said so (0 of 8 against 3 of 8).
 
 - 0.3.0 (2026-12-03): a session note at session start, the message hook quiet when second-nature is on, and `search_on_prompt.py --ranked` for second-nature's one merged search (second-nature's decision 0037).
