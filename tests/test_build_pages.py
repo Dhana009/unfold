@@ -191,7 +191,9 @@ def test_an_added_quote_beside_a_shifted_one_blames_only_the_shifted_one(bank_co
     result = run_script(BUILD, str(bank_copy), "--library", str(lib))
     assert result.returncode == 2
     errors = json.loads(result.stdout)["errors"]
-    assert len(errors) == 1 and "quote 2:" in errors[0] and "now sentences 3-4" in errors[0]
+    assert len(errors) == 1 and "quote 1:" not in errors[0]
+    assert "quote 2:" in errors[0] and "now sentences 3-4" in errors[0]
+    assert "quote 3:" in errors[0] and "now sentences 5-5" in errors[0]
 
 
 def test_new_numbers_set_on_purpose_are_built_without_a_stop(bank_copy, tmp_path):

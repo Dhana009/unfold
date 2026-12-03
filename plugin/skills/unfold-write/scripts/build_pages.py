@@ -213,6 +213,9 @@ def build_body(meta: dict, library: pathlib.Path, sections: list[str],
         quoted.append((number, str(quote["file"]), key, library / str(quote["file"]), words))
         if source not in used:
             used.append(source)
+    if old == {}:
+        raise BuildError("the body was built before quote fingerprints, so a changed source cannot be detected; "
+                         "check its quotes against the sources, then rebuild with --accept <page>")
     if old:
         check_unchanged(quoted, old)
     parts = []
@@ -258,16 +261,21 @@ def check_unchanged(quoted: list[tuple[int, str, str, pathlib.Path, str]],
     the error names it, and the old words' new numbers when the source still holds them. A quote with new numbers
     was changed on purpose and is built as written; a quote no longer listed is simply gone.
     """
+    problems = []
     for number, file, key, path, words in quoted:
         before = old.get((file, key))
         if before is None or before[0] == words_print(words):
             continue
         moved = relocate(path, before[1])
         if moved:
-            raise BuildError(f"quote {number}: the source changed under sentences {key}; the quoted text is now "
-                             f"sentences {moved}: set them in x-unfold-quotes (or rebuild with --accept <page>)")
-        raise BuildError(f"quote {number}: the source changed under sentences {key} and the quoted text is no longer "
-                         f"in it as one run; read it again and re-mark the quote (or rebuild with --accept <page>)")
+            problems.append(f"quote {number}: the source changed under sentences {key}; the quoted text is now "
+                            f"sentences {moved}: set them in x-unfold-quotes (or rebuild with --accept <page>)")
+        else:
+            problems.append(f"quote {number}: the source changed under sentences {key} and the quoted text is no "
+                            f"longer in it as one run; read it again and re-mark the quote (or rebuild with "
+                            f"--accept <page>)")
+    if problems:
+        raise BuildError("; ".join(problems))
 
 
 def pages(bank: pathlib.Path) -> list[pathlib.Path]:
