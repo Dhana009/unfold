@@ -113,3 +113,12 @@ def test_leading_markdown_marks_are_stripped_but_words_kept(bank_copy, tmp_path)
     body = path.read_text(encoding="utf-8").split("---\n", 2)[2]
     assert "> **Cap the loop.** Stop at round 3. Ask the person to step back.[^paper]" in body
 
+
+def test_a_library_link_for_a_private_source_is_accepted(bank_copy):
+    """Prevents a warning on every page that quotes the owner's own research, which has no public link."""
+    path = page(bank_copy, QUOTES)
+    path.write_text(path.read_text(encoding="utf-8").replace("https://example.org/paper", "library:notes/report.md"),
+                    encoding="utf-8")
+    codes = [f["code"] for f in validate_json(bank_copy)["findings"] if "small-changes" in f["path"]]
+    assert "W116" not in codes and "W106" not in codes
+

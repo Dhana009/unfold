@@ -20,7 +20,7 @@ knowledge bank: short single-idea notes, each linked to its source, that people 
 | Folder | Decisions |
 |---|---|
 | [the-problem/](the-problem/README.md) | 0001–0002 |
-| [store-and-build/](store-and-build/README.md) | 0003–0007, 0019–0021, 0023–0030 |
+| [store-and-build/](store-and-build/README.md) | 0003–0007, 0019–0021, 0023–0031 |
 | [finding/](finding/README.md) | 0008–0018, 0022 |
 
 ## Template: the official MADR template, by default

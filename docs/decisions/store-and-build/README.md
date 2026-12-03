@@ -20,4 +20,5 @@
 | [0027](0027-select-instead-of-rewrite.md) | The model selects sentences; code copies them; the model never retypes knowledge (supersedes 0020 for new topics) |
 | [0028](0028-90-percent-target-four-guards.md) | A topic is built only when the spot-check finds at least 90% of its vital items, behind four guards |
 | [0029](0029-library-bank-reading-record.md) | Library, bank and reading record: convert on demand, with the cost confirmed first |
+| [0031](0031-library-links-for-private-sources.md) | A private source is cited as library:<path> |
 | [0030](0030-show-what-unfold-read.md) | "Show what Unfold read": a status line in the chat, shown by code, on by default |

@@ -105,6 +105,8 @@ READ_SCRIPTS = Path(__file__).resolve().parents[2] / "unfold-read" / "scripts"
 BUILT_MARKER_RE = re.compile(r"^<!-- unfold: built by build_pages\.py from x-unfold-quotes; "
                              r"do not edit by hand; sha256:([0-9a-f]{64}) -->$")
 SENTENCES_RE = re.compile(r"^\d+-\d+$")
+# A private source in the owner's library: library:<path inside the library> (decision 0031).
+LIBRARY_SCHEME = "library:"
 
 
 def load_map_max_lines() -> int:
@@ -503,6 +505,8 @@ class Checker:
             if not blank(entry.get("usage_window")):
                 self.check_window(path, f"{field}.usage_window", entry.get("usage_window"))
             resource = entry.get("resource")
+            if isinstance(resource, str) and resource.startswith(LIBRARY_SCHEME):
+                continue  # A private source in the owner's library, quoted in full on the page (decision 0031).
             if isinstance(resource, str) and not re.search(r"\s", resource):
                 self.check_path_field(path, f"{field}.resource", resource)
         return ids

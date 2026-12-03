@@ -51,7 +51,8 @@ Three places, kept apart:
 5. **Keep what you do not own.** When you update a file, keep its unknown keys, its `verified` history and text a
    person wrote.
 6. **Self-contained sources.** Each `sources[].resource` is a public `https://` URL (the library's source index usually
-   names it) or a file inside the bank. A path on someone's machine never appears in a page; `x-unfold-quotes[].file`
+   names it), a file inside the bank, or, for a private source such as the owner's own research report,
+   `library:<path inside the library>`: its quoted sentences are on the page, and the link says where they came from. A path on someone's machine never appears in a page; `x-unfold-quotes[].file`
    is a path inside the library, relative to its root.
 7. **Copy only what the licence allows.** Quote a source only where its licence allows it, and name a limiting licence
    in the source `title`, for example `CC BY-NC-ND 4.0`. When it does not allow copying, keep the idea's card (claim and
