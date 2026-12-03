@@ -1,7 +1,7 @@
 # Reviews of the design
 
 **For:** the owner and whoever changes the design
-**What:** each fresh review of [design.md](design.md), as given, with what we checked afterwards
+**What:** each fresh review of [design.md](design/design.md), as given, with what we checked afterwards
 
 ## Review 1, 2026-11-30 (fresh agent, read-only)
 

@@ -1,6 +1,6 @@
 # Design
 
-**Status: Draft, reviewed once ([review.md](review.md)), waiting for the owner** · Owner: the owner · Last checked: 2026-11-30
+**Status: Draft, reviewed once ([review.md](../review.md)), waiting for the owner** · Owner: the owner · Last checked: 2026-11-30
 
 **For:** the owner, to agree before anything is built; then whoever builds phase 4
 **What:** the whole flow on one picture, one real idea file, what the map lists, and the check against the owner's rules
@@ -40,7 +40,7 @@
 ## Problem 2: finding one idea among lakhs (agreed with the owner, 2026-11-30)
 
 **The problem:** an agent must find the one right idea among lakhs, quickly, with no model running at every search.
-The owner: "Running the model on the system is a problem." Evidence for every choice: [research.md](research.md).
+The owner: "Running the model on the system is a problem." Evidence for every choice: [research.md](../research.md).
 
 | # | Part | Decision | Backed by |
 |---|---|---|---|
@@ -50,10 +50,10 @@ The owner: "Running the model on the system is a problem." Evidence for every ch
 | 4 | Kinds of question | The name; a task in work words; a problem hit; a doubt or decision; other people's words; a comparison. Cover every part of the idea, no repeats | Doc2Query++; typed queries |
 | 5 | Examples | A fixed set of good example questions in the writer skill | Promptagator (8 examples) |
 | 6 | Filter | Only questions the idea really answers; code drops any question that does not find its own idea in the top 10 (round-trip check) | Doc2Query--; Re-Invoke §6.2 |
-| 7 | Search | SQLite FTS5 with BM25 over title, "use when" line, questions and tags of ideas and case notes (sources are reached through footnotes, [0022](decisions/finding/0022-search-ideas-not-sources.md)); top 10; no model | BM25, BEIR; SQLite |
+| 7 | Search | SQLite FTS5 with BM25 over title, "use when" line, questions and tags of ideas and case notes (sources are reached through footnotes, [0022](../decisions/finding/0022-search-ideas-not-sources.md)); top 10; no model | BM25, BEIR; SQLite |
 | 8 | Before searching | The agent writes its real need in one short line and searches with that; fixed examples in the reader skill | Re-Invoke Fig. 5 |
 | 9 | Who starts the search | Code, with every message (a `UserPromptSubmit` hook), top 5 lines; the agent may search again with its rewritten need | Vercel 56%; review 1 |
-| 10 | Proof | A test with planted ideas before anything is used: see [plan.md](plan.md), problem 2 tasks | Review 1 |
+| 10 | Proof | A test with planted ideas before anything is used: see [plan.md](../plan.md), problem 2 tasks | Review 1 |
 
 ## Each step
 
@@ -70,7 +70,7 @@ The owner: "Running the model on the system is a problem." Evidence for every ch
 
 **Why the index builder is code, not the writer:** the map must match the files exactly. Code does that the same way
 every time; a model can drift. Upstream allows it: "Producers MAY generate `index.md` automatically" (SPEC §8). It
-replaces the checker rule "every file is listed in its index" planned in [study.md](study.md).
+replaces the checker rule "every file is listed in its index" planned in [study.md](../study.md).
 
 ## One real idea file
 
@@ -114,10 +114,10 @@ scalability, then what is the purpose here?").
 - **Ideas are found by search:** code keeps one plain catalogue file, one line per idea (path, title, "use when…"
   line, tags). The agent searches it by word and gets back only the matching lines, then opens 1–3 idea files.
 - **Why not walk the folders:** at 1 lakh ideas, 15 per folder means about 5 levels; a second routing level did not
-  help in the 2026 paper ([research](research.md), source 3). Folders stay for people and for the topic map.
+  help in the 2026 paper ([research](../research.md), source 3). Folders stay for people and for the topic map.
 - **Why a catalogue file, not `scan.py`:** `scan.py` opens every file on every search; one prepared file stays fast
   at 10 lakh lines. Still a plain file built by code, no database.
-- **Why word search:** it beat meaning search in the 2026 study ([research](research.md), source 5).
+- **Why word search:** it beat meaning search in the 2026 study ([research](../research.md), source 5).
 - **Risk:** the agent's words differ from the line's words. Mitigation: tags with other words; the agent tries 2–3
   words. If the trial still misses, add meaning search then, not before.
 

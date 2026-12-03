@@ -8,8 +8,8 @@ what changes in the repository, and what stays
 **Why:** the owner, 2026-12-03: "I want to review the architecture of the unfold… Is it correct or is it wrong? Or we
 have complicated so many things"; and "this is a knowledge bank, okay? This is not a library."
 
-The plan with "done means" is in [plan.md](plan.md), "v2: the writing side". The reading side (map, search, hook) is
-unchanged except for one switch (decision 8 below). Search IDs (S…) are rows in [searches.md](searches.md).
+The plan with "done means" is in [plan.md](../plan.md), "v2: the writing side". The reading side (map, search, hook) is
+unchanged except for one switch (decision 8 below). Search IDs (S…) are rows in [searches.md](../searches.md).
 
 ## The problem
 
@@ -17,9 +17,9 @@ An architecture review on 2026-12-03 found the reading side mostly sound and the
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | Writing drifted from the design: [design.md](design.md) said "the text stays the owner's; only the top block and the source marks are new", but decision 0020 made the model retype every note into seven sections | [design.md](design.md), "One real idea file"; [decision 0020](decisions/store-and-build/0020-idea-body-pattern-form.md) |
-| 2 | Writing does not scale | about 1.75 minutes per idea; 12 ideas took 21 minutes after the speed fixes ([issue](issues/2026-12-02-writing-a-topic-is-slow.md)); pages are 13–18 KB each |
-| 3 | Retyping made pages stronger than their sources | a checker found 22 claims stronger than their sources in one 12-idea topic ([issue](issues/2026-12-02-writing-a-topic-is-slow.md)) |
+| 1 | Writing drifted from the design: [design.md](design.md) said "the text stays the owner's; only the top block and the source marks are new", but decision 0020 made the model retype every note into seven sections | [design.md](design.md), "One real idea file"; [decision 0020](../decisions/store-and-build/0020-idea-body-pattern-form.md) |
+| 2 | Writing does not scale | about 1.75 minutes per idea; 12 ideas took 21 minutes after the speed fixes ([issue](../issues/2026-12-02-writing-a-topic-is-slow.md)); pages are 13–18 KB each |
+| 3 | Retyping made pages stronger than their sources | a checker found 22 claims stronger than their sources in one 12-idea topic ([issue](../issues/2026-12-02-writing-a-topic-is-slow.md)) |
 | 4 | The same knowledge lives in up to three places | the source, its excerpt copied into `references/`, and the page that retells it |
 | 5 | Nobody measured what was missed | "never shorten" kept every point of a note, but the note was already someone's selection; completeness was assumed |
 
@@ -130,7 +130,7 @@ and the owner sees every claim with its quotes in step 8 before anything enters 
 | Where | Change |
 |---|---|
 | `docs/decisions/store-and-build/` | add 0027 select instead of rewrite (supersedes 0020 for new topics), 0028 the 90% target and the four guards, 0029 library, bank and reading record, 0030 the "show what Unfold read" switch; mark 0020 superseded for new topics |
-| `docs/design.md` | one line: the writing side is now [design-v2.md](design-v2.md) |
+| `docs/design/design.md` | one line: the writing side is now [design-v2.md](design-v2.md) |
 | `plugin/skills/unfold-write/SKILL.md` | rewrite the plan, write and coverage steps as steps 1–9 above; the questions step, the index build and the checker stay |
 | `references/templates.md`, `references/frontmatter.md` | the v2 Idea template; the field `x-unfold-quotes` |
 | new in `references/` | the form template, the reader's character, keep and drop examples |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks Unfold's own rules on every idea file of a bank.
 
-Written by the coordinator before the build. The rules come from docs/design.md:
+Written by the coordinator before the build. The rules come from docs/design/design.md:
   1. the description says when to use the idea (contains "Use when");
   2. the idea names at least one source, and a file:// source exists on disk;
   3. no "verified" entry: only DJ confirms an idea (study.md, writer rule 4);

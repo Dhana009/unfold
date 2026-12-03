@@ -44,7 +44,7 @@ On 10 real questions, an agent with the bank answers more of them right than wit
 | [docs/research.md](docs/research.md) | The sources: what each found and how far to trust it |
 | [docs/plan.md](docs/plan.md) | The phases, each with "done means" |
 | [docs/study.md](docs/study.md) | Each part of the official OKF skills: keep, cut or change |
-| [docs/design.md](docs/design.md) | The whole flow on one picture, one idea file, the map, the rule check |
+| [docs/design/](docs/design/README.md) | The designs: [design.md](docs/design/design.md) (the whole flow, the reading side) and [design-v2.md](docs/design/design-v2.md) (the writing side since v2) |
 | [upstream/](upstream/README.md) | The official OKF repository, cloned as it is, to copy from |
 | [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) | The marketplace that offers the `unfold` plugin |
 | [plugin/](plugin/README.md) | The plugin: the writer skill `unfold-write` and the reader skill `unfold-read`, with their scripts |
@@ -62,7 +62,7 @@ In Claude Code:
 /plugin install unfold@unfold
 ```
 
-The map reaches agents through one line that names the bank's root `index.md` ([design](docs/design.md), "Where a
+The map reaches agents through one line that names the bank's root `index.md` ([design](docs/design/design.md), "Where a
 bank lives"):
 
 - **Repository scope:** add `@<bank>/index.md` to that repository's `CLAUDE.md`.

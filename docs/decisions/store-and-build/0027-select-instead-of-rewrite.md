@@ -66,4 +66,4 @@ with today's pages on the same 16 questions.
 
 ## More Information
 
-Design: [design-v2.md](../../design-v2.md). Sources: S1154, S1155, S1159, S1164 in [searches.md](../../searches.md).
+Design: [design-v2.md](../../design/design-v2.md). Sources: S1154, S1155, S1159, S1164 in [searches.md](../../searches.md).

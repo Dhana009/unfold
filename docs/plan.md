@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 1. Set up | Repository, name, problem, need, idea, research, clone of the official OKF repository | The owner has read these files and said yes | done, 2026-11-30 |
 | 2. Study | What each part of the official skills does; a keep / cut / change list | The owner has agreed the list ([study.md](study.md)) | done, 2026-11-30 |
-| 3. Design | One page: the map, one idea file, how an agent finds and opens it; checked against the owner's rules | The owner has agreed the page | done, 2026-11-30 ([design.md](design.md)) |
+| 3. Design | One page: the map, one idea file, how an agent finds and opens it; checked against the owner's rules | The owner has agreed the page | done, 2026-11-30 ([design.md](design/design.md)) |
 | 4. Build | Copy, cut and change the skills into a Claude Code plugin; a checker; tests | Tests pass; a fresh reviewer has looked | built; problem 2 tasks below |
 | 5. Trial | 4 of the owner's notes as idea files; 10 real questions with and without the map | The bank answers more right than without | done, 2026-12-01: agent test on the full bank (see below) |
 | 6. Convert | All the notes, once | Every note has a home; the checker passes | done, 2026-12-01: 39 notes and the guard case note |
@@ -18,7 +18,7 @@
 
 The owner's request: turn the study notes into a fixed bank agents reach quickly, even at lakhs of ideas, with proven
 methods, not invented ones. Rules for the 39 converted notes: decision 0020 (pattern form, no summarizing, intent kept and checked by a
-separate agent, complete with exact pointers, split by idea). New topics follow v2 ([design-v2.md](design-v2.md), below), which supersedes 0020 for them once the owner agrees. Public repository: 0019 and 0021.
+separate agent, complete with exact pointers, split by idea). New topics follow v2 ([design-v2.md](design/design-v2.md), below), which supersedes 0020 for them once the owner agrees. Public repository: 0019 and 0021.
 
 | Step | State |
 |---|---|
@@ -30,7 +30,7 @@ separate agent, complete with exact pointers, split by idea). New topics follow 
 
 Still open: where the converted bank lives; the licence for the notes' text; what "checked by the owner" means at lakhs.
 
-## Problem 2 tasks (finding), agreed design in [design.md](design.md)
+## Problem 2 tasks (finding), agreed design in [design.md](design/design.md)
 
 | ID | Task | Who | Needs | Done means |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ Raised by a side agent's note, 2026-11-30.
 
 ## v2: the writing side (from 2026-12-03)
 
-Design: [design-v2.md](design-v2.md). One phase at a time; each proven before the next.
+Design: [design-v2.md](design/design-v2.md). One phase at a time; each proven before the next.
 
 | Phase | What | Done means | State |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Proof for task T3: the writer skill's questions step. Written by the coordinator before the build.
 
-Rules from docs/design.md, "Problem 2", rows 2-6:
+Rules from docs/design/design.md, "Problem 2", rows 2-6:
   1. the writer skill describes the step: x-unfold-questions, the character, the six kinds, about 10;
   2. a fixed examples file with at least 8 example questions, from DJ ideas that are not in samples/bank;
   3. every sample idea carries 8-12 questions in x-unfold-questions, no duplicates;

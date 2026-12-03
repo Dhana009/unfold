@@ -63,4 +63,4 @@ The v2.4 pilot leaves one reading record per source read, and a rerun with a new
 
 ## More Information
 
-Design: [design-v2.md](../../design-v2.md), decision 6.
+Design: [design-v2.md](../../design/design-v2.md), decision 6.
