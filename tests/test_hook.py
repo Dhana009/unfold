@@ -268,3 +268,17 @@ def test_show_reads_off_keeps_the_ideas_but_drops_the_status_line(home, project,
                                  {"showReads": "false"}).stdout)
     assert "systemMessage" not in output
     assert "Hyrum's Law" in output["hookSpecificOutput"]["additionalContext"]
+
+
+def test_an_empty_system_config_setting_leaves_the_owners_banks_out(home, project, tmp_path):
+    """Prevents a trial session getting ideas from the owner's own bank, which made the v2.4 agent test unfair."""
+    repo_bank = make_bank(tmp_path / "repo-bank")
+    system_bank = make_bank(tmp_path / "system-bank")
+    write_config(project, [repo_bank])
+    write_config(home, [system_bank])
+    env = {key: value for key, value in os.environ.items() if not key.startswith("CLAUDE_PLUGIN_OPTION_")}
+    env.update({"HOME": str(home), "UNFOLD_SYSTEM_CONFIG": ""})
+    result = subprocess.run([sys.executable, str(HOOK)], input=event("README steps no longer work", project),
+                            capture_output=True, text=True, env=env, check=False, timeout=10)
+    lines = idea_lines(context(result))
+    assert lines and all(line.startswith(str(repo_bank)) for line in lines)

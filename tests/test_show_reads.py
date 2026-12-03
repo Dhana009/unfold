@@ -83,3 +83,13 @@ def test_the_switch_is_in_userconfig_and_on_by_default():
     """Prevents the switch missing from /config and the plugboard panel."""
     manifest = json.loads((REPO / "plugin" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["userConfig"]["showReads"]["default"] is True
+
+
+def test_showing_a_bank_page_with_cat_counts_as_a_read(bank_copy, tmp_path):
+    """Prevents a page the agent opened with cat or head going unseen by the person (v2.4 pilot)."""
+    page = bank_copy / "change-over-time" / "hyrums-law.md"
+    home = home_with(tmp_path, bank_copy)
+    out = run_hook({"tool_name": "Bash", "tool_input": {"command": f"cat {page} | head -40"}, "cwd": str(tmp_path)}, home)
+    assert json.loads(out) == {"systemMessage": "Unfold · read: bank/change-over-time/hyrums-law.md, Hyrum's Law"}
+    listing = run_hook({"tool_name": "Bash", "tool_input": {"command": f"ls {page.parent}"}, "cwd": str(tmp_path)}, home)
+    assert listing == ""

@@ -8,6 +8,7 @@ hook's JSON on stdin and prints one line for the person, as
 {"systemMessage": "..."}:
 
     Unfold · read: <bank folder>/<path>, <title>      a Read of a page inside a configured bank
+    Unfold · read: <bank folder>/<path>, <title>      a Bash cat, head, tail, sed, less or bat of such a page
     Unfold · searched: <words>                         a Bash run of unfold-read's search.py or scan.py
 
 The banks are the ones search_on_prompt.py finds (repository and system scope).
@@ -28,6 +29,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from search_on_prompt import find_banks, option  # noqa: E402  pylint: disable=wrong-import-position
 
 SEARCH_SCRIPTS = ("search.py", "scan.py")
+# Shell commands that show a file's text: an agent opening a page with one of them has read it (v2.4 pilot, 2026-12-03).
+READERS = ("cat", "head", "tail", "sed", "less", "more", "bat")
 RESERVED = ("index.md", "log.md")
 
 
@@ -80,6 +83,20 @@ def search_line(command: object) -> str:
     return ""
 
 
+def bash_read_line(command: object, cwd: object) -> str:
+    """Returns the status line for a Bash command that shows bank pages (cat, head…), else ""."""
+    if not isinstance(command, str):
+        return ""
+    try:
+        words = shlex.split(command, comments=False)
+    except ValueError:
+        return ""
+    if not any(pathlib.PurePath(w).name in READERS for w in words):
+        return ""
+    found = [line[len("Unfold · read: "):] for line in (read_line(w, cwd) for w in words if w.endswith(".md")) if line]
+    return "Unfold · read: " + "; ".join(found) if found else ""
+
+
 def status_for(event: dict) -> str:
     """Returns the person's status line for one PostToolUse event, or ""."""
     if not option("showReads"):
@@ -88,7 +105,7 @@ def status_for(event: dict) -> str:
     if event.get("tool_name") == "Read":
         return read_line(tool_input.get("file_path"), event.get("cwd"))
     if event.get("tool_name") == "Bash":
-        return search_line(tool_input.get("command"))
+        return search_line(tool_input.get("command")) or bash_read_line(tool_input.get("command"), event.get("cwd"))
     return ""
 
 

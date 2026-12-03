@@ -30,7 +30,9 @@ apply (docs/decisions/store-and-build/0006-two-scopes.md):
     <cwd>/.claude/unfold.json     repository scope
     ~/.claude/unfold.json         system scope
 
-A relative bank root is read from the folder that holds .claude/.
+A relative bank root is read from the folder that holds .claude/. UNFOLD_SYSTEM_CONFIG, when set,
+names another system-scope file, and an empty value leaves the system scope out: the agent test
+sets it so the owner's own banks cannot leak into a trial (v2.4 pilot, 2026-12-03).
 
 Two settings come from the plugin's userConfig (.claude-plugin/plugin.json),
 set in /config or on the plugboard panel; Claude Code passes a stored value as
@@ -65,6 +67,7 @@ from search import search_scored  # noqa: E402  pylint: disable=wrong-import-pos
 from notes_folder import notes_folder  # noqa: E402  pylint: disable=wrong-import-position
 
 CONFIG_NAME = pathlib.Path(".claude") / "unfold.json"
+SYSTEM_CONFIG_ENV = "UNFOLD_SYSTEM_CONFIG"
 MANIFEST = pathlib.Path(__file__).resolve().parents[1] / ".claude-plugin" / "plugin.json"
 OPTION_PREFIX = "CLAUDE_PLUGIN_OPTION_"
 HEADER = "Possibly relevant ideas from the Unfold bank; open the file before acting:"
@@ -116,7 +119,11 @@ def find_banks(cwd: str | None) -> list[pathlib.Path]:
     configs = []
     if cwd:
         configs.append(pathlib.Path(cwd) / CONFIG_NAME)
-    configs.append(pathlib.Path.home() / CONFIG_NAME)
+    system = os.environ.get(SYSTEM_CONFIG_ENV)
+    if system is None:
+        configs.append(pathlib.Path.home() / CONFIG_NAME)
+    elif system.strip():
+        configs.append(pathlib.Path(system).expanduser())
     seen = set()
     roots = []
     for config in configs:
